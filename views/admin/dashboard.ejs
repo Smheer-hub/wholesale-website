@@ -1,0 +1,35 @@
+<%- include('_top', { topActions: '<a class="btn btn-sm" href="/admin/applications?status=pending">Review pending</a>' }) %>
+<% if (badges.unseen) { %><div class="alertbar"><span><b><%= badges.unseen %> new application<%= badges.unseen > 1 ? 's' : '' %></b> waiting to be opened.</span><a class="btn btn-sm btn-brass" href="/admin/applications">Open applications</a></div><% } %>
+<div class="stats">
+  <a class="stat <%= (counts.pending || 0) ? 'alert' : '' %>" href="/admin/applications?status=pending"><div class="k">Pending</div><div class="v"><%= counts.pending || 0 %></div><div class="s">New, not yet opened</div></a>
+  <a class="stat" href="/admin/applications?status=under_review"><div class="k">Under review</div><div class="v"><%= counts.under_review || 0 %></div><div class="s"><%= week %> received this week</div></a>
+  <a class="stat" href="/admin/customers?status=active"><div class="k">Active customers</div><div class="v"><%= cust.active || 0 %></div><div class="s"><%= (cust.revoked || 0) + (cust.disabled || 0) %> revoked / disabled</div></a>
+  <a class="stat" href="/admin/catalog"><div class="k">Live designs</div><div class="v"><%= products %></div><div class="s"><%= counts.rejected || 0 %> applications rejected</div></a>
+</div>
+<div class="panel" id="data">
+  <div class="panel-h"><h3>All data</h3><span class="tiny muted">Everything added, pre-loaded or uploaded. Click to view, edit or delete.</span></div>
+  <div class="ov-grid"><% overview.forEach(function (o) { %><a href="<%= o.href %>"><div class="n"><%= o.n %></div><div class="l"><%= o.label %></div><div class="x"><%= o.extra %></div></a><% }) %></div>
+</div>
+<div class="cols-2">
+  <div>
+    <div class="panel">
+      <div class="panel-h"><h3>Latest applications</h3><a class="small" href="/admin/applications">All</a></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Business</th><th>Country</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+        <% if (!recent.length) { %><tr><td colspan="5" class="muted">No applications yet.</td></tr><% } %>
+        <% recent.forEach(function(a){ %><tr class="rowlink <%= a.seen_by_admin ? '' : 'unseen' %>" data-href="/admin/applications/<%= a.id %>"><td><a href="/admin/applications/<%= a.id %>"><%= a.id %></a></td><td><%= a.business_name %><div class="tiny muted"><%= a.full_name %></div></td><td><%= a.country %></td><td><%= u.fmtDate(a.created_at) %></td><td><span class="status <%= a.status %>"><%= u.STATUS_LABEL[a.status] %></span></td></tr><% }) %>
+      </tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Latest order enquiries</h3><a class="small" href="/admin/enquiries">All</a></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Enquiry</th><th>Customer</th><th>Date</th><th>Status</th></tr></thead><tbody>
+        <% if (!enquiries.length) { %><tr><td colspan="4" class="muted">No enquiries yet.</td></tr><% } %>
+        <% enquiries.forEach(function(e){ %><tr><td><%= e.id %></td><td><%= e.business_name %></td><td><%= u.fmtDate(e.created_at) %></td><td><span class="status <%= e.status %>"><%= u.STATUS_LABEL[e.status] %></span></td></tr><% }) %>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="panel"><div class="panel-h"><h3>Activity log</h3></div><div class="panel-b"><ul class="log">
+    <% log.forEach(function(l){ %><li><time><%= u.fmtDate(l.created_at, true) %></time><span><code><%= l.action %></code> <%= l.target || '' %><div class="tiny muted"><%= l.actor %><%= l.detail ? ' — ' + l.detail : '' %></div></span></li><% }) %>
+    <% if (!log.length) { %><li class="muted">Nothing yet.</li><% } %>
+  </ul></div></div>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,9 @@
+<%- include('../partials/header', { privateArea: true }) %>
+<section class="locked">
+  <div class="wrap">
+    <h1>Your catalog access is paused</h1>
+    <p class="lead">The catalog isn’t available for <strong><%= customer.email %></strong> right now. Please contact us.</p>
+    <div class="actions"><a class="btn btn-light" href="/contact">Contact us</a><a class="btn btn-outline-light" href="/account">Go to my account</a></div>
+  </div>
+</section>
+<%- include('../partials/footer', { privateArea: true }) %>

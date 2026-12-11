@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / <%= title %></div><h1><%= title %></h1></div></section>
+<section class="section"><div class="wrap"><div class="prose">
+<% if (page === 'privacy') { %>
+  <p>How <%= biz.name %> uses your information on <%= biz.domain %>.</p>
+  <h3>What we collect</h3>
+  <ul><li>Your contact and business details.</li><li>Documents you upload for verification.</li><li>Messages and order enquiries.</li><li>Basic security data, such as IP address and sign-in times.</li></ul>
+  <h3>Why we collect it</h3>
+  <p>To verify your business, give you catalog access, answer enquiries and keep the site secure. We never sell your information.</p>
+  <h3>How we protect it</h3>
+  <p>Documents are stored privately and seen only by our team. Passwords are stored encrypted.</p>
+  <h3>Cookies</h3>
+  <p>Only essential cookies for sign-in and form security. No tracking.</p>
+  <h3>Your choices</h3>
+  <p>To see, correct or delete your information, email <a href="mailto:<%= biz.emails[0] %>"><%= biz.emails[0] %></a>.</p>
+<% } else { %>
+  <p>These terms apply to wholesale orders placed with <%= biz.name %>.</p>
+  <h3>Catalog access</h3>
+  <ul><li>Catalog designs, photos and prices are confidential. Please don’t share them.</li><li>Access is personal to your approved email.</li><li>We may pause or remove access at any time.</li></ul>
+  <h3>Orders</h3>
+  <ul><li>Minimum order quantity is 5 pairs (or pieces) per design selected.</li><li>Stones are assorted unless chosen (priced separately).</li><li>Photos show raw brass. Other finishes on request.</li><li>Stock items ship same day; others take 20–25 working days.</li><li>Custom designs are welcome and quoted individually.</li></ul>
+  <h3>Prices &amp; payment</h3>
+  <ul><li>Prices are in US dollars and may change; your order confirmation is final.</li><li>Full payment, including shipping, in advance by bank transfer, Wise, PayPal, Western Union or MoneyGram.</li></ul>
+  <h3>Shipping</h3>
+  <p>We arrange export papers and courier. Import duties and taxes are paid by the buyer.</p>
+  <h3>Questions</h3>
+  <p>Contact us at <a href="mailto:<%= biz.emails[0] %>"><%= biz.emails[0] %></a> or <%= biz.phones[0].display %>.</p>
+<% } %>
+</div></div></section>
+<%- include('../partials/footer') %>

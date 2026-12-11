@@ -1,0 +1,11 @@
+<% if (!docs.length) { %><p class="muted">No documents uploaded.</p><% } else { %>
+<div class="docs">
+  <% docs.forEach(function(d){ const url = '/admin/documents/' + d.id; %>
+    <div class="doc">
+      <div class="pv"><% if (d.mime === 'application/pdf') { %><iframe src="<%= url %>#toolbar=0&view=FitH" title="<%= d.original_name %>" loading="lazy"></iframe><% } else { %><img src="<%= url %>" alt="<%= d.original_name %>" data-view="<%= url %>" data-name="<%= d.original_name %>" loading="lazy"><% } %></div>
+      <div class="meta"><b><%= (docTypes[d.doc_type] || {}).label || d.doc_type %></b><span class="muted"><%= d.original_name %>, <%= Math.max(1, Math.round(d.size / 1024)) %> KB</span><div class="mt-0"><a href="#" data-view="<%= url %>" data-name="<%= d.original_name %>" data-pdf="<%= d.mime === 'application/pdf' ? 1 : '' %>">View large</a><a href="<%= url %>" target="_blank" rel="noopener">New tab</a><a href="<%= url %>?download=1">Download</a><% if (typeof canDelete !== 'undefined' && canDelete) { %><form method="post" action="/admin/documents/<%= d.id %>/delete" data-confirm="Delete “<%= d.original_name %>” permanently?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>"><button type="submit" class="linkbtn">Delete</button></form><% } %></div><div class="tiny muted">Added <%= u.fmtDate(d.created_at) %></div></div>
+    </div>
+  <% }) %>
+</div>
+<% } %>
+<dialog class="viewer" id="viewer"><div class="vbar"><span id="viewer-name"></span><button type="button" data-close aria-label="Close">&times;</button></div><div id="viewer-body"></div></dialog>

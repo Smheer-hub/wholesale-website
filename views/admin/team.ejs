@@ -1,0 +1,31 @@
+<%- include('_top') %>
+<div class="cols-2">
+  <div>
+    <div class="panel"><div class="panel-h"><h3>Admin users</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Last login</th><th>Status</th><th></th></tr></thead><tbody>
+      <% admins.forEach(function(a){ %><tr><td><%= a.name %></td><td><%= a.email %></td><td><%= a.last_login_at ? u.fmtDate(a.last_login_at, true) : 'Never' %></td><td><span class="status <%= a.is_active ? 'active' : 'disabled' %>"><%= a.is_active ? 'Active' : 'Disabled' %></span></td>
+      <td><% if (a.id !== admin.id) { %><form method="post" action="/admin/team/<%= a.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit"><%= a.is_active ? 'Disable' : 'Enable' %></button></form><% } else { %><span class="tiny muted">You</span><% } %></td></tr><% }) %>
+    </tbody></table></div></div>
+    <div class="panel"><div class="panel-h"><h3>Recent emails sent</h3><span class="tiny muted"><%= cfg.smtp.host ? 'SMTP: ' + cfg.smtp.host : 'SMTP not configured — emails saved to data/outbox' %></span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>To</th><th>Subject</th><th>Status</th><th>When</th></tr></thead><tbody>
+      <% emails.forEach(function(e){ %><tr><td><%= e.to_addr %></td><td class="small"><%= e.subject %></td><td><span class="status <%= e.status === 'failed' ? 'rejected' : 'approved' %>"><%= e.status %></span><% if (e.error) { %><div class="tiny text-bad"><%= e.error %></div><% } %></td><td class="nowrap"><%= u.fmtDate(e.created_at, true) %></td></tr><% }) %>
+      <% if (!emails.length) { %><tr><td colspan="4" class="muted">No emails yet.</td></tr><% } %>
+    </tbody></table></div></div>
+  </div>
+  <div>
+    <div class="panel"><div class="panel-h"><h3>Add an admin</h3></div><div class="panel-b">
+      <form method="post" action="/admin/team/add"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label>Name</label><input type="text" name="name" required></div>
+        <div class="field"><label>Email</label><input type="email" name="email" required></div>
+        <div class="field"><label>Temporary password (10+ characters)</label><input type="password" name="password" minlength="10" required autocomplete="new-password"></div>
+        <button class="btn btn-sm" type="submit">Add admin</button>
+      </form>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h3>Change my password</h3></div><div class="panel-b">
+      <form method="post" action="/admin/team/password"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"></div>
+        <div class="field"><label>New password (10+ characters)</label><input type="password" name="password" minlength="10" required autocomplete="new-password"></div>
+        <button class="btn btn-sm" type="submit">Update password</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+<%- include('_bottom') %>

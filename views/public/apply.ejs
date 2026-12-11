@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Apply for access</div>
+    <h1>Apply for catalog access</h1>
+    <p class="small muted">Already approved? <a href="/login">Log in</a>.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="wrap apply-layout">
+    <div>
+      <% if (customer) { %>
+        <div class="banner info">You’re already signed in with a verified account. <a href="/catalog">Open the catalog</a>.</div>
+      <% } %>
+      <div class="banner error" id="form-error" role="alert" hidden></div>
+
+      <form id="apply-form" method="post" action="/request-access" enctype="multipart/form-data" novalidate data-ajax data-max-mb="<%= cfg.maxUploadMb %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="hp" aria-hidden="true"><label>Company (leave empty)<input type="text" name="company_hp" tabindex="-1" autocomplete="off"></label></div>
+
+        <fieldset class="form-step active" data-step="0">
+          <legend class="sr-only">Your details</legend>
+          <div class="row-2">
+            <div class="field"><label for="full_name">Your name<span class="req">*</span></label><input id="full_name" type="text" name="full_name" required maxlength="120" autocomplete="name" data-msg="Please enter your name."><div class="err"></div></div>
+            <div class="field"><label for="business_name">Business name<span class="req">*</span></label><input id="business_name" type="text" name="business_name" required maxlength="160" autocomplete="organization" data-msg="Please enter your business name."><div class="err"></div></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="email">Business email<span class="req">*</span></label><input id="email" type="email" name="email" required maxlength="160" autocomplete="email" inputmode="email" data-msg="Please enter a valid email address."><div class="err"></div></div>
+            <div class="field"><label for="phone">Phone / WhatsApp<span class="req">*</span></label><input id="phone" type="tel" name="phone" required maxlength="25" autocomplete="tel" inputmode="tel" placeholder="+44 7700 900123" data-msg="Use digits with your country code, e.g. +44 7700 900123."><div class="err"></div></div>
+          </div>
+          <div class="field"><label for="country">Country<span class="req">*</span></label><input id="country" type="text" name="country" list="countries" required maxlength="80" autocomplete="country-name" data-msg="Please enter your country."><datalist id="countries"><% countries.forEach(function(c){ %><option value="<%= c %>"><% }) %></datalist><div class="err"></div></div>
+
+          <h3 class="review-h">Verify your business</h3>
+          <p class="small muted">Add one: website, Instagram or a document.</p>
+          <div class="row-2">
+            <div class="field"><label for="website">Website</label><input id="website" type="text" inputmode="url" name="website" maxlength="200" placeholder="www.yourstore.com" autocomplete="url" data-msg="Please enter a valid website address, e.g. www.yourstore.com."><div class="err"></div></div>
+            <div class="field"><label for="instagram">Business Instagram</label><input id="instagram" type="text" name="instagram" maxlength="100" placeholder="@yourboutique" autocapitalize="off" data-msg="Enter your handle, e.g. @yourboutique."><div class="err"></div></div>
+          </div>
+          <div class="dropzone" data-field="doc_proof" data-max="6" id="proof-zone">
+            <div class="dz-head">
+              <div><div class="dz-title">Document or shop photo</div>
+              <div class="dz-why">PDF or image, up to <%= cfg.maxUploadMb %> MB.</div></div>
+              <label class="dz-pick btn btn-ghost btn-sm">Choose files<input type="file" name="doc_proof" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple></label>
+            </div>
+            <ul class="dz-files"></ul>
+          </div>
+          <div class="field" id="documents-field"><div class="err" id="documents-err">Add a website, Instagram or a document.</div></div>
+        </fieldset>
+
+        <div class="wizard-nav">
+          <p class="small muted mb-0">By applying you agree to our <a href="/privacy" target="_blank">privacy policy</a>.</p>
+          <span class="spacer"></span>
+          <button type="submit" class="btn btn-brass" id="submit-btn">Submit application</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="apply-aside">
+      <div class="aside-box">
+        <h3>Need help?</h3>
+        <p class="small muted">We usually reply within 1–2 working days.</p>
+        <a class="btn btn-sm btn-ghost" href="https://wa.me/<%= biz.whatsapp %>" target="_blank" rel="noopener">WhatsApp <%= biz.phones[0].display %></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="progress-overlay" id="progress" hidden>
+  <div class="progress-box" role="status" aria-live="polite">
+    <img src="/img/brand/monogram-ink.png" alt="">
+    <h3 id="progress-title">Sending your application…</h3>
+    <div class="progress-bar"><span id="progress-bar"></span></div>
+    <div class="small muted" id="progress-text">0%</div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Trade terms</div>
+    <h1>Trade terms</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <table class="terms">
+      <tr><th>Minimum order</th><td><b>5 pairs per design</b>Or 5 pieces for single items. Mix designs freely.</td></tr>
+      <tr><th>Dispatch</th><td><b>Same day from stock</b>Otherwise 20–25 working days.</td></tr>
+      <tr><th>Finishes</th><td><b>Raw brass, silver, gold, anti-tarnish</b>Photos show raw brass.</td></tr>
+      <tr><th>Stones</th><td><b>Assorted</b>Specific stones on request, priced separately.</td></tr>
+      <tr><th>Custom designs</th><td><b>Yes</b>Send a sketch or sample for a quote.</td></tr>
+      <tr><th>Payment</th><td><b>Advance, including shipping</b>Bank transfer, Wise, PayPal, Western Union or MoneyGram.</td></tr>
+      <tr><th>Shipping</th><td><b>Worldwide</b>We handle export papers and courier.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="section mist">
+  <div class="wrap grid-2">
+    <div>
+      <h2>Catalog access</h2>
+      <p>Prices are for approved trade buyers. We reply within 1–2 working days.</p>
+      <a class="btn mt-s" href="/request-access">Apply now</a>
+    </div>
+    <div>
+      <h2>Company details</h2>
+      <dl class="dl">
+        <dt>Name</dt><dd><%= biz.name %></dd>
+        <dt>Address</dt><dd><%= biz.address.line2 %>, <%= biz.address.city %>, <%= biz.address.region %>, <%= biz.address.country %></dd>
+        <dt>Email</dt><dd><% biz.emails.forEach(function(e){ %><a href="mailto:<%= e %>"><%= e %></a><br><% }) %></dd>
+        <dt>Phone / WhatsApp</dt><dd><% biz.phones.forEach(function(p){ %><a href="tel:<%= p.tel %>"><%= p.display %></a><br><% }) %></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

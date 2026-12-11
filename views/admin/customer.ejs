@@ -1,0 +1,62 @@
+<%- include('_top', { topActions: '<a class="btn btn-sm btn-ghost" href="/admin/customers">← All customers</a>' }) %>
+<div class="flex mb-m"><span class="status <%= c.access_status %>">Catalog access: <%= u.STATUS_LABEL[c.access_status] %></span><% if (c.status_reason) { %><span class="small muted">Reason: <%= c.status_reason %></span><% } %><span class="small muted"><%= sessions %> active session(s)</span></div>
+<div class="cols-2">
+  <div>
+    <div class="panel"><div class="panel-h"><h3>Customer details</h3></div><div class="panel-b"><dl class="kv">
+      <dt>Business</dt><dd><b><%= c.business_name %></b></dd><dt>Contact</dt><dd><%= c.full_name %></dd>
+      <dt>Email (login)</dt><dd><a href="mailto:<%= c.email %>"><%= c.email %></a></dd><dt>Phone</dt><dd><%= c.phone || '—' %></dd>
+      <dt>Type</dt><dd><%= c.business_type || '—' %></dd><dt>Location</dt><dd><%= [c.city, c.country].filter(Boolean).join(', ') || '—' %></dd>
+      <dt>Approved</dt><dd><%= u.fmtDate(c.approved_at, true) %></dd><dt>Last login</dt><dd><%= c.last_login_at ? u.fmtDate(c.last_login_at, true) : 'Never' %></dd><dt>Login method</dt><dd><%= c.password_hash ? 'Password (set ' + u.fmtDate(c.password_set_at) + ') or email code' : 'Email code only (no password set yet)' %><% if (c.locked_until && c.locked_until > Date.now()) { %> <span class="status rejected">Password login paused after failed attempts</span><% } %></dd>
+      <dt>Application</dt><dd><% if (app) { %><a href="/admin/applications/<%= app.id %>"><%= app.id %></a><%= app.instagram ? ', ' + app.instagram : '' %><% } else { %>Added manually<% } %></dd>
+    </dl></div>
+    <details class="edit-box" id="edit"><summary>Edit customer details</summary><div class="panel-b">
+      <form method="post" action="/admin/customers/<%= c.id %>/edit" novalidate data-validate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row-2">
+          <div class="field"><label for="c-email">Email (login)</label><input id="c-email" type="email" name="email" value="<%= c.email %>" required maxlength="160"><div class="help">Changing it signs the customer out; they log in with the new address.</div><div class="err">A valid email is required.</div></div>
+          <div class="field"><label for="c-phone">Phone</label><input id="c-phone" type="tel" name="phone" value="<%= c.phone || '' %>" maxlength="25"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="c-name">Contact name</label><input id="c-name" type="text" name="full_name" value="<%= c.full_name %>" required maxlength="120"><div class="err">Required.</div></div>
+          <div class="field"><label for="c-biz">Business name</label><input id="c-biz" type="text" name="business_name" value="<%= c.business_name %>" required maxlength="160"><div class="err">Required.</div></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="c-type">Business type</label><select id="c-type" name="business_type"><option value="">—</option><% const types = !c.business_type || cfg.businessTypes.includes(c.business_type) ? cfg.businessTypes : [c.business_type].concat(cfg.businessTypes); types.forEach(function (t) { %><option <%= t === c.business_type ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+          <div class="field"><label for="c-city">City</label><input id="c-city" type="text" name="city" value="<%= c.city || '' %>" maxlength="80"></div>
+          <div class="field"><label for="c-country">Country</label><input id="c-country" type="text" name="country" value="<%= c.country || '' %>" maxlength="80"></div>
+        </div>
+        <button class="btn btn-sm" type="submit" data-loading>Save details</button>
+      </form>
+    </div></details>
+    </div>
+    <% if (app) { %><div class="panel" id="documents"><div class="panel-h"><h3>Verification documents</h3><a class="small" href="/admin/applications/<%= app.id %>#documents">Manage</a></div><div class="panel-b"><%- include('_docs', { canDelete: true, back: '/admin/customers/' + c.id }) %></div></div><% } %>
+    <div class="panel"><div class="panel-h"><h3>Order enquiries</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Date</th><th>Items</th><th>Status</th></tr></thead><tbody>
+      <% if (!enquiries.length) { %><tr><td colspan="4" class="muted">None yet.</td></tr><% } %>
+      <% enquiries.forEach(function(e){ const it = JSON.parse(e.items); %><tr><td><%= e.id %></td><td><%= u.fmtDate(e.created_at) %></td><td><%= it.map(function(i){ return i.ref + '×' + i.qty; }).join(', ') %></td><td><span class="status <%= e.status %>"><%= u.STATUS_LABEL[e.status] %></span></td></tr><% }) %>
+    </tbody></table></div></div>
+  </div>
+  <div>
+    <div class="panel"><div class="panel-h"><h3>Manage access</h3></div><div class="panel-b decision">
+      <p class="small muted mb-0">Changes apply on the customer’s very next request. They can still sign in and use the public website, but only the catalog is blocked.</p>
+      <% if (c.access_status === 'active') { %>
+        <form method="post" action="/admin/customers/<%= c.id %>/access" data-confirm="Temporarily disable catalog access for <%= c.email %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="disable"><textarea name="reason" placeholder="Reason (internal, optional)" maxlength="500"></textarea><button class="btn btn-ghost btn-block mt-s" type="submit">Temporarily disable</button></form>
+        <form method="post" action="/admin/customers/<%= c.id %>/access" data-confirm="Revoke catalog access for <%= c.email %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="revoke"><button class="btn btn-danger btn-block" type="submit">Revoke catalog access</button></form>
+      <% } else if (c.access_status === 'disabled') { %>
+        <form method="post" action="/admin/customers/<%= c.id %>/access"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="enable"><button class="btn btn-ok btn-block" type="submit">Re-enable account</button></form>
+        <form method="post" action="/admin/customers/<%= c.id %>/access" data-confirm="Revoke catalog access for <%= c.email %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="revoke"><button class="btn btn-danger btn-block" type="submit">Revoke catalog access</button></form>
+      <% } else { %>
+        <form method="post" action="/admin/customers/<%= c.id %>/access" data-confirm="Restore catalog access for <%= c.email %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="restore"><button class="btn btn-ok btn-block" type="submit">Approve / restore access</button></form>
+      <% } %>
+      <form method="post" action="/admin/customers/<%= c.id %>/signout" data-confirm="Sign this customer out of all devices?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost btn-sm btn-block" type="submit">Sign out of all devices</button></form>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h3>History</h3></div><div class="panel-b"><ul class="log">
+      <% history.forEach(function(l){ %><li><time><%= u.fmtDate(l.created_at, true) %></time><span><code><%= l.action %></code><div class="tiny muted"><%= l.actor %><%= l.detail ? ' — ' + l.detail : '' %></div></span></li><% }) %>
+      <% if (!history.length) { %><li class="muted">No history.</li><% } %>
+    </ul></div></div>
+    <div class="panel danger-zone"><div class="panel-h"><h3>Delete customer</h3></div><div class="panel-b">
+      <p class="small muted">Removes <%= c.email %> from the whitelist, signs them out<%= enquiries.length ? ' and deletes their ' + enquiries.length + ' order enquir' + (enquiries.length === 1 ? 'y' : 'ies') : '' %>. Their application<%= app ? ' (' + app.id + ')' : '' %> is kept. To only block the catalog, use <em>Revoke</em> instead.</p>
+      <form method="post" action="/admin/customers/<%= c.id %>/delete" data-confirm="Delete the customer <%= c.email %> permanently? This can’t be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger" type="submit">Delete customer</button></form>
+    </div></div>
+  </div>
+</div>
+<%- include('_bottom') %>

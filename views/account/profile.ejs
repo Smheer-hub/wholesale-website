@@ -1,0 +1,35 @@
+<%- include('../partials/header', { privateArea: true }) %>
+<section class="cat-head"><div class="wrap"><h1>My account</h1><p class="lead"><%= customer.business_name %></p></div></section>
+<section class="section-sm"><div class="wrap acct">
+  <%- include('_nav') %>
+  <div>
+    <% if (customer.access_status !== 'active') { %>
+      <div class="banner warn"><strong>Catalog access is currently paused<%= customer.access_status === 'disabled' ? ' (temporarily disabled)' : '' %>.</strong> Please contact us.</div>
+    <% } else { %>
+      <div class="banner success flex-between"><span><svg class="lock-ico"><use href="#i-check"/></svg> Your business is verified and the catalog is open to you.</span><a class="btn btn-sm" href="/catalog">Open catalog</a></div>
+    <% } %>
+    <div class="card mb-m">
+      <h3>My profile</h3>
+      <form method="post" action="/account" novalidate data-validate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row-2">
+          <div class="field <%= errors.full_name ? 'invalid' : '' %>"><label for="full_name">Full name</label><input id="full_name" type="text" name="full_name" value="<%= typeof values !== 'undefined' ? values.full_name : customer.full_name %>" required maxlength="120"><div class="err"><%= errors.full_name || 'Please enter your name.' %></div></div>
+          <div class="field <%= errors.phone ? 'invalid' : '' %>"><label for="phone">Phone / WhatsApp</label><input id="phone" type="tel" name="phone" value="<%= typeof values !== 'undefined' ? values.phone : (customer.phone || '') %>" required maxlength="25"><div class="err"><%= errors.phone || 'Please enter a valid phone number.' %></div></div>
+        </div>
+        <div class="field"><label>Sign-in email</label><input type="email" value="<%= customer.email %>" disabled><div class="help">Contact us to change it.</div></div>
+        <button class="btn" type="submit" data-loading>Save changes</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>My order enquiries</h3>
+      <% if (!enquiries.length) { %><p class="muted">No enquiries yet. Add designs to your enquiry list from the <a href="/catalog">catalog</a>.</p>
+      <% } else { %>
+        <table class="enq-table stack"><thead><tr><th>Enquiry</th><th>Date</th><th>Items</th><th>Status</th></tr></thead><tbody>
+        <% enquiries.forEach(function(e){ const items = JSON.parse(e.items); %>
+          <tr><td data-label="Enquiry"><b><%= e.id %></b></td><td data-label="Date"><%= u.fmtDate(e.created_at) %></td><td data-label="Items"><%= items.map(function(i){ return i.ref + ' × ' + i.qty; }).join(', ') %></td><td data-label="Status"><span class="status <%= e.status %>"><%= u.STATUS_LABEL[e.status] %></span></td></tr>
+        <% }) %></tbody></table>
+      <% } %>
+    </div>
+  </div>
+</div></section>
+<%- include('../partials/footer', { privateArea: true }) %>

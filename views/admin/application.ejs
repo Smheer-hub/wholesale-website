@@ -1,0 +1,128 @@
+<%- include('_top', { topActions: '<a class="btn btn-sm btn-ghost" href="/admin/applications">← All applications</a>' }) %>
+<div class="flex-between mb-m">
+  <div class="flex"><span class="status <%= app.status %>"><%= u.STATUS_LABEL[app.status] %></span><span class="muted small">Submitted <%= u.fmtDate(app.created_at, true) %><%= app.reviewed_at ? '. Reviewed ' + u.fmtDate(app.reviewed_at, true) + ' by ' + app.reviewed_by : '' %></span></div>
+  <% if (customer) { %><a class="btn btn-sm btn-ghost" href="/admin/customers/<%= customer.id %>">Customer record (<%= u.STATUS_LABEL[customer.access_status] %>)</a><% } %>
+</div>
+<% if (others.length) { %><div class="alertbar"><span>This email has <%= others.length %> other application(s): <% others.forEach(function(o){ %><a href="/admin/applications/<%= o.id %>"><%= o.id %></a> (<%= u.STATUS_LABEL[o.status] %>) <% }) %></span></div><% } %>
+<div class="cols-2">
+  <div>
+    <%
+  const row = function (label, val) { return (val === null || val === undefined || val === '') ? '' : '<dt>' + label + '</dt><dd>' + u.esc(val) + '</dd>'; };
+  const ig = app.instagram ? app.instagram.replace('@', '') : '';
+  const web = app.website ? (/^https?:/.test(app.website) ? app.website : 'https://' + app.website) : '';
+%>
+    <div class="panel"><div class="panel-h"><h3>Contact</h3></div><div class="panel-b"><dl class="kv">
+      <dt>Name</dt><dd><%= app.full_name %></dd>
+      <dt>Business email</dt><dd><a href="mailto:<%= app.email %>"><%= app.email %></a></dd>
+      <dt>Phone / WhatsApp</dt><dd><%= app.phone %> <a href="https://wa.me/<%= app.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">WhatsApp</a></dd>
+      <%- row('Prefers', app.preferred_contact) %>
+    </dl></div></div>
+    <div class="panel"><div class="panel-h"><h3>Business</h3></div><div class="panel-b"><dl class="kv">
+      <dt>Business name</dt><dd><b><%= app.business_name %></b></dd>
+      <% if (app.business_type) { %><dt>Business type</dt><dd><%= app.business_type %></dd><% } %>
+      <%- row('Category', app.business_category) %>
+      <dt>Location</dt><dd><%= [app.city, app.state, app.postal_code, app.country].filter(Boolean).join(', ') %></dd>
+      <%- row('Address', app.address) %>
+      <dt>Website</dt><dd><% if (web) { %><a href="<%= web %>" target="_blank" rel="noopener nofollow"><%= app.website %></a><% } else { %>—<% } %></dd>
+      <dt>Instagram</dt><dd><% if (ig) { %><a href="https://instagram.com/<%= ig %>" target="_blank" rel="noopener"><%= app.instagram %></a><% } else { %>—<% } %></dd>
+      <%- row('Other social', app.other_social) %>
+      <%- row('GST / Tax ID', app.gst_tax_id) %>
+      <%- row('Years in operation', app.years_in_operation) %>
+      <%- row('Current sourcing', app.current_sourcing) %>
+      <%- row('Typical order size', app.expected_volume) %>
+      <%- row('Purchase frequency', app.purchase_frequency) %>
+      <% if (app.interests) { %><dt>Interested in</dt><dd><div class="chips"><% app.interests.split(', ').forEach(function (t) { %><span><%= t %></span><% }) %></div></dd><% } %>
+      <%- row('Applicant notes', app.notes) %>
+      <dt>Submitted from</dt><dd class="tiny muted"><%= app.ip || '—' %>, <%= (app.user_agent || '').slice(0, 90) %></dd>
+    </dl></div>
+    <details class="edit-box" id="edit"><summary>Edit these details</summary><div class="panel-b">
+      <form method="post" action="/admin/applications/<%= app.id %>/edit" novalidate data-validate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row-2">
+          <div class="field"><label for="e-name">Name</label><input id="e-name" type="text" name="full_name" value="<%= app.full_name %>" required maxlength="120"><div class="err">Required.</div></div>
+          <div class="field"><label for="e-biz">Business name</label><input id="e-biz" type="text" name="business_name" value="<%= app.business_name %>" required maxlength="160"><div class="err">Required.</div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="e-email">Email<%= app.status === 'approved' ? ' (login — change on customer record)' : '' %></label><input id="e-email" type="email" name="email" value="<%= app.email %>" required maxlength="160" <%= app.status === 'approved' ? 'readonly' : '' %>><div class="err">A valid email is required.</div></div>
+          <div class="field"><label for="e-phone">Phone / WhatsApp</label><input id="e-phone" type="tel" name="phone" value="<%= app.phone %>" required maxlength="25"><div class="err">Required.</div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="e-type">Business type</label><select id="e-type" name="business_type"><option value="">—</option><% const types = !app.business_type || cfg.businessTypes.includes(app.business_type) ? cfg.businessTypes : [app.business_type].concat(cfg.businessTypes); types.forEach(function (t) { %><option <%= t === app.business_type ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+          <div class="field"><label for="e-pc">Preferred contact</label><select id="e-pc" name="preferred_contact"><option value="">—</option><% ['WhatsApp','Email','Phone call'].forEach(function (m) { %><option <%= m === app.preferred_contact ? 'selected' : '' %>><%= m %></option><% }) %></select></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="e-city">City</label><input id="e-city" type="text" name="city" value="<%= app.city || '' %>" maxlength="80"></div>
+          <div class="field"><label for="e-state">State / Region</label><input id="e-state" type="text" name="state" value="<%= app.state || '' %>" maxlength="80"></div>
+          <div class="field"><label for="e-country">Country</label><input id="e-country" type="text" name="country" value="<%= app.country %>" required maxlength="80"><div class="err">Required.</div></div>
+        </div>
+        <div class="field"><label for="e-addr">Address</label><input id="e-addr" type="text" name="address" value="<%= app.address || '' %>" maxlength="300"></div>
+        <input type="hidden" name="postal_code" value="<%= app.postal_code || '' %>"><input type="hidden" name="other_social" value="<%= app.other_social || '' %>">
+        <div class="row-3">
+          <div class="field"><label for="e-web">Website</label><input id="e-web" type="text" name="website" value="<%= app.website || '' %>" maxlength="200"></div>
+          <div class="field"><label for="e-ig">Instagram</label><input id="e-ig" type="text" name="instagram" value="<%= app.instagram || '' %>" maxlength="100"></div>
+          <div class="field"><label for="e-gst">GST / Tax ID</label><input id="e-gst" type="text" name="gst_tax_id" value="<%= app.gst_tax_id || '' %>" maxlength="40"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="e-vol">Typical order size</label><select id="e-vol" name="expected_volume"><option value="">—</option><% const vols = !app.expected_volume || cfg.volumeOptions.includes(app.expected_volume) ? cfg.volumeOptions : [app.expected_volume].concat(cfg.volumeOptions); vols.forEach(function (t) { %><option <%= t === app.expected_volume ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+          <div class="field"><label for="e-int">Interested in <span class="opt">(comma separated)</span></label><input id="e-int" type="text" name="interests" value="<%= app.interests || '' %>" maxlength="400"></div>
+        </div>
+        <div class="field"><label for="e-notes">Applicant notes</label><textarea id="e-notes" name="notes" rows="3" maxlength="1000"><%= app.notes || '' %></textarea></div>
+        <button class="btn btn-sm" type="submit" data-loading>Save details</button>
+        <% if (customer && customer.application_id === app.id) { %><span class="tiny muted">Name, phone, business, type and location are copied to the customer record too.</span><% } %>
+      </form>
+    </div></details>
+    </div>
+    <div class="panel" id="documents"><div class="panel-h"><h3>Verification documents</h3><span class="tiny muted"><%= docs.length %> file<%= docs.length === 1 ? '' : 's' %></span></div><div class="panel-b"><%- include('_docs', { canDelete: true, back: '/admin/applications/' + app.id }) %></div>
+      <details class="edit-box"><summary>Add a document</summary><div class="panel-b">
+        <form method="post" action="/admin/applications/<%= app.id %>/documents" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <p class="small muted">For proof the applicant sent another way (WhatsApp, email). PDF, JPG, PNG or WEBP, up to <%= maxMb %> MB each.</p>
+          <div class="row-2">
+            <div class="field"><label for="d-type">Type</label><select id="d-type" name="doc_type"><% Object.keys(docTypes).forEach(function (k) { %><option value="<%= k %>" <%= k === 'doc_admin' ? 'selected' : '' %>><%= docTypes[k].label %></option><% }) %></select></div>
+            <div class="field"><label for="d-file">Files</label><input id="d-file" type="file" name="doc" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></div>
+          </div>
+          <button class="btn btn-sm" type="submit" data-loading>Upload</button>
+        </form>
+      </div></details>
+    </div>
+  </div>
+  <div>
+    <div class="panel"><div class="panel-h"><h3>Decision</h3></div><div class="panel-b decision">
+      <% if (app.status !== 'approved') { %>
+      <form method="post" action="/admin/applications/<%= app.id %>/decision" data-confirm="Approve <%= app.business_name %>? <%= app.email %> will be whitelisted and emailed.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="approve">
+        <button class="btn btn-ok btn-block" type="submit" data-loading>✓ Approve &amp; whitelist email</button>
+      </form>
+      <% } %>
+      <% if (app.status !== 'rejected') { %>
+      <form method="post" action="/admin/applications/<%= app.id %>/decision" data-confirm="Reject this application? The applicant will be notified by email.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="reject">
+        <label class="label" for="reason">Rejection reason <span class="muted">(optional)</span></label>
+        <textarea id="reason" name="reason" maxlength="1000" placeholder="e.g. We couldn’t verify a trading business from the documents provided."></textarea>
+        <label class="check small mt-s"><input type="checkbox" name="share_reason"> Include this reason in the email to the applicant (otherwise it stays internal)</label>
+        <button class="btn btn-danger btn-block mt-s" type="submit" data-loading>✕ Reject application</button>
+      </form>
+      <% } %>
+      <% if (app.status === 'pending') { %>
+      <form method="post" action="/admin/applications/<%= app.id %>/decision"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="under_review"><button class="btn btn-ghost btn-block btn-sm" type="submit">Mark as Under Review</button></form>
+      <% } %>
+      <% if (app.status === 'rejected' && app.rejection_reason) { %><div class="banner warn small mb-0">Rejection reason (<%= app.rejection_shared ? 'shared with applicant' : 'internal' %>): <%= app.rejection_reason %></div><% } %>
+      <% if (app.status === 'approved') { %><div class="banner success small mb-0">Approved. <%= app.email %> is on the whitelist. Manage access from the <a href="/admin/customers/<%= customer ? customer.id : '' %>">customer record</a>.</div><% } %>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h3>Internal notes</h3></div><div class="panel-b">
+      <form method="post" action="/admin/applications/<%= app.id %>/notes"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field mb-s"><textarea name="admin_notes" maxlength="4000" placeholder="Only visible to admins"><%= app.admin_notes || '' %></textarea></div>
+        <button class="btn btn-sm" type="submit">Save notes</button>
+      </form>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h3>History</h3></div><div class="panel-b"><ul class="log">
+      <% history.forEach(function(l){ %><li><time><%= u.fmtDate(l.created_at, true) %></time><span><code><%= l.action %></code><div class="tiny muted"><%= l.actor %><%= l.detail ? ' — ' + l.detail : '' %></div></span></li><% }) %>
+      <% if (!history.length) { %><li class="muted">No history.</li><% } %>
+    </ul></div></div>
+    <div class="panel danger-zone"><div class="panel-h"><h3>Delete application</h3></div><div class="panel-b">
+      <p class="small muted">Removes this application and its <%= docs.length %> uploaded file<%= docs.length === 1 ? '' : 's' %> permanently.<% if (customer && customer.application_id === app.id) { %> The customer account stays; use the customer record to remove catalog access.<% } %></p>
+      <form method="post" action="/admin/applications/<%= app.id %>/delete" data-confirm="Delete application <%= app.id %> and its documents permanently? This can’t be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger" type="submit">Delete application</button></form>
+    </div></div>
+  </div>
+</div>
+<%- include('_bottom') %>

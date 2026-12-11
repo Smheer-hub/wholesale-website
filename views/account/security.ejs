@@ -1,0 +1,39 @@
+<%- include('../partials/header', { privateArea: true }) %>
+<section class="cat-head"><div class="wrap"><h1>Login &amp; security</h1><p class="lead">Your password and the devices you’re logged in on.</p></div></section>
+<section class="section-sm"><div class="wrap acct">
+  <%- include('_nav') %>
+  <div>
+    <div class="card mb-m">
+      <h3><%= customer.password_hash ? 'Change your password' : 'Set a password' %></h3>
+      <p class="small muted"><% if (customer.password_hash) { %>Last changed <%= u.fmtDate(customer.password_set_at) %>.<% } else { %>Optional. Email codes still work.<% } %></p>
+      <form method="post" action="/account/security/password" novalidate data-validate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="text" name="username" value="<%= customer.email %>" autocomplete="username" hidden>
+        <% if (customer.password_hash) { %>
+        <div class="field <%= errors.current ? 'invalid' : '' %>"><label for="current">Current password</label><div class="pw-wrap"><input id="current" type="password" name="current" required autocomplete="current-password" maxlength="200"><button type="button" class="pw-toggle" data-toggle-pw="current" aria-label="Show password" aria-pressed="false">Show</button></div><div class="err"><%= errors.current || 'Please enter your current password.' %></div></div>
+        <% } %>
+        <div class="row-2">
+          <div class="field <%= errors.password ? 'invalid' : '' %>"><label for="newpw">New password</label><div class="pw-wrap"><input id="newpw" type="password" name="password" required minlength="<%= minLength %>" maxlength="200" autocomplete="new-password" data-strength><button type="button" class="pw-toggle" data-toggle-pw="newpw" aria-label="Show password" aria-pressed="false">Show</button></div><div class="pw-meter" aria-hidden="true"><span></span></div><div class="help">At least <%= minLength %> characters.</div><div class="err"><%= errors.password || 'Use at least ' + minLength + ' characters.' %></div></div>
+          <div class="field <%= errors.confirm ? 'invalid' : '' %>"><label for="confirm">Type it again</label><input id="confirm" type="password" name="confirm" required autocomplete="new-password" data-match="newpw"><div class="err"><%= errors.confirm || 'The two passwords don’t match.' %></div></div>
+        </div>
+        <button class="btn" type="submit" data-loading><%= customer.password_hash ? 'Change password' : 'Set password' %></button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-s"><h3 class="mb-0">Where you’re logged in</h3><span class="small muted"><%= sessions.length %> device<%= sessions.length === 1 ? '' : 's' %></span></div>
+      <table class="enq-table sess-table stack"><thead><tr><th>Device</th><th>Last active</th><th>Logged in</th><th>Ends</th></tr></thead><tbody>
+        <% sessions.forEach(function (s) { %>
+          <tr><td data-label="Device"><b><%= s.device %></b><% if (s.current) { %> <span class="status active">This device</span><% } %><div class="tiny muted">IP <%= s.ip || 'unknown' %></div></td>
+          <td data-label="Last active"><%= u.fmtDate(new Date(s.last_seen).toISOString(), true) %></td><td data-label="Logged in"><%= u.fmtDate(new Date(s.created_at).toISOString(), true) %></td>
+          <td class="small" data-label="Ends"><%= s.remember ? u.fmtDate(new Date(s.expires_at).toISOString()) : 'When the browser closes' %></td></tr>
+        <% }) %>
+      </tbody></table>
+      <div class="flex mt-m">
+        <form method="post" action="/account/security/signout-others"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit" <%= sessions.length < 2 ? 'disabled' : '' %>>Log out other devices</button></form>
+        <form method="post" action="/account/security/signout-all" data-confirm="Log out on every device, including this one?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Log out everywhere</button></form>
+      </div>
+    </div>
+  </div>
+</div></section>
+<%- include('../partials/footer', { privateArea: true }) %>

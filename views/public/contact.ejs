@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<section class="page-head">
+    <div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Contact</div>
+    <h1>Contact us</h1>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap contact-grid">
+    <div>
+      <ul class="contact-list">
+        <li><div><div class="k">Address</div><%= biz.address.line1 %><br><%= biz.address.line2 %>, <%= biz.address.city %><br><%= biz.address.region %>, <%= biz.address.country %><br><a href="<%= biz.mapsUrl %>" target="_blank" rel="noopener">Open in Google Maps</a></div></li>
+        <li><div><div class="k">Phone and WhatsApp</div><% biz.phones.forEach(function(p){ %><a href="tel:<%= p.tel %>"><%= p.display %></a><br><% }) %></div></li>
+        <li><div><div class="k">Email</div><% biz.emails.forEach(function(e){ %><a href="mailto:<%= e %>"><%= e %></a><br><% }) %></div></li>
+      </ul>
+      <div class="flex mt-m">
+        <a class="btn" href="https://wa.me/<%= biz.whatsapp %>" target="_blank" rel="noopener">Message on WhatsApp</a>
+        <a class="btn btn-ghost" href="mailto:<%= biz.emails[0] %>">Email us</a>
+      </div>
+      <iframe class="map" title="Map: our location" src="<%= biz.mapsEmbed %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div>
+      <h2>Send a message</h2>
+      <p class="muted small mb-m">For catalog access, <a href="/request-access">apply here</a>.</p>
+      <% if (errors.form) { %><div class="banner error"><%= errors.form %></div><% } %>
+      <form method="post" action="/contact" novalidate data-validate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="website_hp" tabindex="-1" autocomplete="off"></label></div>
+        <div class="row-2">
+          <div class="field <%= errors.name ? 'invalid' : '' %>"><label for="c-name">Your name<span class="req">*</span></label><input id="c-name" type="text" name="name" required maxlength="120" value="<%= values.name || '' %>" autocomplete="name"><div class="err"><%= errors.name || 'Please tell us your name.' %></div></div>
+          <div class="field <%= errors.email ? 'invalid' : '' %>"><label for="c-email">Email<span class="req">*</span></label><input id="c-email" type="email" name="email" required maxlength="160" value="<%= values.email || '' %>" autocomplete="email"><div class="err"><%= errors.email || 'Please enter a valid email address.' %></div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="c-phone">Phone / WhatsApp<span class="opt">(optional)</span></label><input id="c-phone" type="tel" name="phone" maxlength="25" value="<%= values.phone || '' %>" autocomplete="tel"></div>
+          <div class="field"><label for="c-subject">Subject<span class="opt">(optional)</span></label><select id="c-subject" name="subject"><% ['General question','Wholesale and pricing','Custom design','My application','Shipping and export'].forEach(function(s){ %><option <%= values.subject === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+        </div>
+        <div class="field <%= errors.message ? 'invalid' : '' %>"><label for="c-msg">Message<span class="req">*</span></label><textarea id="c-msg" name="message" required minlength="10" maxlength="3000"><%= values.message || '' %></textarea><div class="err"><%= errors.message || 'Please write a short message (at least 10 characters).' %></div></div>
+        <button class="btn btn-block" type="submit" data-loading>Send message</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

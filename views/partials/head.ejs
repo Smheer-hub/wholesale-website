@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= typeof title !== 'undefined' && title ? title + ' | ' : '' %><%= biz.name %>, wholesale brass jewellery</title>
+<meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : biz.name + ': handmade brass and gemstone jewellery, sold wholesale worldwide.' %>">
+<% if (noindex) { %><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><% } else { %><link rel="canonical" href="<%= baseUrl + path %>"><% } %>
+<meta name="theme-color" content="#ffffff">
+<meta property="og:site_name" content="<%= biz.name %>">
+<meta property="og:title" content="<%= typeof title !== 'undefined' && title ? title : biz.name %>">
+<meta property="og:type" content="website">
+<% if (!noindex) { %><meta property="og:image" content="<%= baseUrl %>/img/brand/hero.jpg"><% } %>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/img/brand/favicon-256.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
+<link rel="preload" href="/fonts/italiana-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<% if (typeof adminCss !== 'undefined') { %><link rel="stylesheet" href="/css/admin.css"><% } %>
+<script src="/js/boot.js"></script>
+<% if (!noindex && path === '/') { %>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: biz.name, url: baseUrl, logo: baseUrl + '/img/brand/favicon-256.png', email: biz.emails[0], telephone: biz.phones[0].tel, address: { '@type': 'PostalAddress', streetAddress: biz.address.line2, addressLocality: biz.address.city, addressRegion: biz.address.region, addressCountry: biz.address.country }, sameAs: [biz.instagram, biz.facebook] }).replace(/</g, '\\u003c') %></script>
+<% } %>
+</head>

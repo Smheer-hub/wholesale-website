@@ -1,0 +1,14 @@
+<%- include('_top') %>
+<div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Enquiry</th><th>Customer</th><th>Items</th><th>Note</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+  <% if (!rows.length) { %><tr><td colspan="7" class="muted">No order enquiries yet.</td></tr><% } %>
+  <% rows.forEach(function(e){ %><tr>
+    <td class="nowrap"><b><%= e.id %></b></td>
+    <td><%= e.business_name %><div class="tiny muted"><%= e.full_name %>, <a href="mailto:<%= e.email %>"><%= e.email %></a><br><%= e.phone || '' %><% if (e.phone) { %> · <a href="https://wa.me/<%= e.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">WhatsApp</a><% } %></div></td>
+    <td><% e.items.forEach(function(i){ %><div class="nowrap"><b><%= i.ref %></b> × <%= i.qty %><%= i.variant ? ' (' + i.variant + ')' : '' %></div><% }) %></td>
+    <td class="small prewrap"><%= e.note || '—' %></td>
+    <td class="nowrap"><%= u.fmtDate(e.created_at, true) %></td>
+    <td><form method="post" action="/admin/enquiries/<%= e.id %>/status" class="flex"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select name="status" class="input" data-autosubmit><% ['new','contacted','closed'].forEach(function(s){ %><option value="<%= s %>" <%= e.status === s ? 'selected' : '' %>><%= u.STATUS_LABEL[s] %></option><% }) %></select></form></td>
+    <td><form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete enquiry <%= e.id %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td>
+  </tr><% }) %>
+</tbody></table></div></div>
+<%- include('_bottom') %>

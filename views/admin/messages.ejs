@@ -1,0 +1,14 @@
+<%- include('_top') %>
+<div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody>
+  <% if (!rows.length) { %><tr><td colspan="5" class="muted">No messages yet.</td></tr><% } %>
+  <% rows.forEach(function(m){ %><tr class="<%= m.is_read ? '' : 'unseen' %>">
+    <td><%= m.name %><div class="tiny muted"><a href="mailto:<%= m.email %>"><%= m.email %></a><br><%= m.phone || '' %></div></td>
+    <td><%= m.subject || '—' %></td><td class="small prewrap"><%= m.message %></td><td class="nowrap"><%= u.fmtDate(m.created_at, true) %></td>
+    <td><div class="row-actions">
+      <form method="post" action="/admin/messages/<%= m.id %>/read"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% if (m.is_read) { %><input type="hidden" name="unread" value="1"><% } %><button class="btn btn-sm btn-ghost" type="submit"><%= m.is_read ? 'Mark unread' : 'Mark read' %></button></form>
+      <a class="btn btn-sm btn-ghost" href="mailto:<%= m.email %>?subject=<%= encodeURIComponent('Re: ' + (m.subject || 'Your message')) %>">Reply</a>
+      <form method="post" action="/admin/messages/<%= m.id %>/delete" data-confirm="Delete this message from <%= m.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+    </div></td>
+  </tr><% }) %>
+</tbody></table></div></div>
+<%- include('_bottom') %>

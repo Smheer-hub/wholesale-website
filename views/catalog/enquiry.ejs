@@ -1,0 +1,23 @@
+<%- include('../partials/header', { privateArea: true, scripts: ['/js/catalog.js'] }) %>
+<section class="cat-head"><div class="wrap"><div class="crumbs"><a href="/catalog">Catalog</a> / Enquiry list</div><h1>Your enquiry list</h1><p class="lead">Send your list and we’ll confirm stock and prices. No payment here.</p></div></section>
+<section class="section-sm"><div class="wrap cat-layout">
+  <div>
+    <div id="enq-empty" class="empty" hidden><h3>Your list is empty</h3><p>Open any design in the <a href="/catalog">catalog</a> and choose “Add to enquiry list”.</p></div>
+    <div id="enq-loading" class="empty">Loading your list…</div>
+    <div id="enq-wrap" hidden>
+      <table class="enq-table"><thead><tr><th></th><th>Design</th><th>Price from</th><th>Quantity</th><th></th></tr></thead><tbody id="enq-body"></tbody></table>
+      <div class="field mt-m"><label for="enq-note">Notes for our team <span class="opt">(finish, stones, deadline, shipping country…)</span></label><textarea id="enq-note" maxlength="1500" placeholder="e.g. Gold plating on EX172, assorted stones fine, shipping to Lisbon by mid-December."></textarea></div>
+      <div class="flex">
+        <button class="btn btn-brass" type="button" id="enq-send" <%= customer ? '' : 'disabled' %>>Send enquiry</button>
+        <a class="btn btn-ghost" id="enq-wa" target="_blank" rel="noopener" href="#">Send via WhatsApp instead</a>
+        <button class="linkish small" type="button" id="enq-clear">Clear list</button>
+      </div>
+      <div id="enq-done" class="banner success mt-m" hidden></div>
+    </div>
+  </div>
+  <aside><div class="side-card"><h4>Things to know</h4><ul><% terms.forEach(function(t){ %><li><%= t %></li><% }) %></ul></div></aside>
+</div></section>
+<input type="hidden" id="csrf" value="<%= csrfToken %>">
+<input type="hidden" id="wa-number" value="<%= biz.whatsapp %>">
+<input type="hidden" id="list-owner" value="<%= customer ? 'c' + customer.id : 'admin' %>">
+<%- include('../partials/footer', { privateArea: true, scripts: ['/js/catalog.js'] }) %>

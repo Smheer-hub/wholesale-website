@@ -1,0 +1,7 @@
+<nav class="acct-nav" aria-label="Account">
+  <a href="/account" class="<%= tab === 'profile' ? 'active' : '' %>"><svg><use href="#i-user"/></svg> My profile</a>
+  <a href="/account/business" class="<%= tab === 'business' ? 'active' : '' %>"><svg><use href="#i-store"/></svg> Business details</a>
+  <a href="/account/security" class="<%= tab === 'security' ? 'active' : '' %>"><svg><use href="#i-lock"/></svg> Login &amp; security</a>
+  <a href="/catalog"><svg><use href="#i-grid"/></svg> Catalog</a>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit"><svg><use href="#i-out"/></svg> Log out</button></form>
+</nav>

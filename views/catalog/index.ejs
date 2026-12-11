@@ -1,0 +1,35 @@
+<%- include('../partials/header', { privateArea: true, scripts: ['/js/catalog.js'] }) %>
+<% if (typeof adminPreview !== 'undefined' && adminPreview) { %><div class="preview-bar">Admin preview: you are viewing the catalog as an administrator.</div><% } %>
+<section class="cat-head">
+  <div class="wrap">
+    <h1>Wholesale catalog</h1>
+    <p class="lead"><% if (total) { %><%= total %> designs · <% } %>Prices in USD, raw brass · Min. 5 pairs per design</p>
+    <form class="cat-search" action="/catalog/search" method="get" role="search"><input type="search" name="q" placeholder="Search by reference, like EX172, or a stone" aria-label="Search the catalog"><button type="submit">Search</button></form>
+  </div>
+</section>
+<section class="section-sm">
+  <div class="wrap cat-layout">
+    <div>
+      <div class="flex-between mb-s"><h2 class="mb-0">Collections</h2><a class="small" href="/catalog/enquiry">My enquiry list</a></div>
+      <% if (!collections.length) { %><div class="empty"><h3>No designs yet</h3><p>New designs will appear here soon.</p></div><% } %>
+      <div class="ctiles">
+        <% collections.forEach(function(c){ %>
+          <a class="ctile" href="/catalog/c/<%= c.slug %>">
+            <div class="im"><% if (c.first_thumb) { %><img src="/catalog/media/<%= c.first_thumb %>" alt="" loading="lazy"><% } else { %><span class="noimg">Photos on request</span><% } %></div>
+            <div class="bd"><h3><%= c.title %></h3><div class="meta"><span><%= c.n %> designs</span><% if (c.min_price !== null) { %><b>from <%= u.money(c.min_price) %></b><% } %></div></div>
+          </a>
+        <% }) %>
+      </div>
+      <% if (latest.length) { %>
+      <div class="flex-between mt-l mb-s"><h2 class="mb-0">Latest additions</h2></div>
+      <div class="pgrid"><% latest.forEach(function(p){ %><%- include('_card', { p: p }) %><% }) %></div>
+      <% } %>
+    </div>
+    <aside>
+      <div class="side-card"><h4>Things to know</h4><ul><% terms.forEach(function(t){ %><li><%= t %></li><% }) %></ul></div>
+      <div class="side-card"><h4>Need help?</h4><a class="btn btn-sm btn-block" href="https://wa.me/<%= biz.whatsapp %>" target="_blank" rel="noopener">WhatsApp <%= biz.phones[0].display %></a></div>
+    </aside>
+  </div>
+</section>
+<%- include('_modal') %>
+<%- include('../partials/footer', { privateArea: true, scripts: ['/js/catalog.js'] }) %>

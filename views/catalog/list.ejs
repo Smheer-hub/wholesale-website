@@ -1,0 +1,43 @@
+<%- include('../partials/header', { privateArea: true, scripts: ['/js/catalog.js'] }) %>
+<% if (typeof adminPreview !== 'undefined' && adminPreview) { %><div class="preview-bar">Admin preview: you are viewing the catalog as an administrator.</div><% } %>
+<section class="cat-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="/catalog">Catalog</a> / <%= collection ? collection.title : 'Search' %></div>
+    <h1><%= heading %></h1>
+    <% if (collection && collection.description) { %><p class="lead"><%= collection.description %></p><% } %>
+    <% if (!collection) { %><form class="cat-search" action="/catalog/search" method="get" role="search"><input type="search" name="q" value="<%= q %>" placeholder="Search by reference or stone" aria-label="Search"><button type="submit">Search</button></form><% } %>
+  </div>
+</section>
+<section class="section-sm">
+  <div class="wrap">
+    <nav class="pill-nav" aria-label="Collections">
+      <a href="/catalog">All collections</a>
+      <% collections.forEach(function(c){ %><a href="/catalog/c/<%= c.slug %>" class="<%= collection && collection.id === c.id ? 'active' : '' %>"><%= c.title %></a><% }) %>
+    </nav>
+    <form class="toolbar" method="get" id="filter-form">
+      <span class="count"><b><%= total %></b> design<%= total === 1 ? '' : 's' %><%= q ? ' matching “' + q + '”' : '' %></span>
+      <% if (collection) { %><input type="search" name="q" value="<%= q %>" placeholder="Filter by ref…" aria-label="Filter"><% } else { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+      <select name="sort" aria-label="Sort" data-autosubmit>
+        <% [['default','Catalog order'],['price-asc','Price: low to high'],['price-desc','Price: high to low'],['ref','Reference A–Z'],['new','Newest first']].forEach(function(s){ %><option value="<%= s[0] %>" <%= sort === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }) %>
+      </select>
+      <a class="btn btn-sm btn-ghost" href="/catalog/enquiry">Enquiry list</a>
+    </form>
+    <% if (!products.length) { %>
+      <div class="empty"><h3>No designs found</h3><p>Try a different reference number or browse <a href="/catalog">all collections</a>.</p></div>
+    <% } else { %>
+      <div class="pgrid"><% products.forEach(function(p){ %><%- include('_card', { p: p }) %><% }) %></div>
+    <% } %>
+    <% if (pages > 1) { %>
+      <nav class="pager" aria-label="Pages">
+        <% for (let i = 1; i <= pages; i++) { const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(sort !== 'default' ? { sort } : {}), page: i }).toString(); %>
+          <% if (i === page) { %><span class="cur" aria-current="page"><%= i %></span><% } else { %><a href="?<%= qs %>"><%= i %></a><% } %>
+        <% } %>
+      </nav>
+    <% } %>
+    <% if (collection && collection.notes && collection.notes.length) { %>
+      <div class="side-card mt-l"><h4>About <%= collection.title %></h4><ul><% collection.notes.forEach(function(t){ %><li><%= t %></li><% }) %></ul></div>
+    <% } %>
+  </div>
+</section>
+<%- include('_modal') %>
+<%- include('../partials/footer', { privateArea: true, scripts: ['/js/catalog.js'] }) %>

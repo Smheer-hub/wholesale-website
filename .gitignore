@@ -1,0 +1,9 @@
+node_modules/
+.env
+data/*
+!data/seed/
+qa/test-data/
+qa/shots/
+qa/fx/big.jpg
+qa/*.json
+qa/server.log

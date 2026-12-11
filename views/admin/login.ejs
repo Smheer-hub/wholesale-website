@@ -1,0 +1,19 @@
+<%- include('../partials/head', { adminCss: true }) %>
+<body class="admin">
+<div class="adm-login">
+  <div class="card">
+    <img src="/img/brand/monogram-ink.png" alt="">
+    <h2>Admin sign in</h2>
+    <% if (error) { %><div class="banner error" role="alert"><%= error %></div><% } %>
+    <form method="post" action="/admin/login" novalidate data-validate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= email %>" required autocomplete="username" autofocus><div class="err">Enter your admin email.</div></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="current-password"><div class="err">Enter your password.</div></div>
+      <button class="btn btn-block" type="submit" data-loading>Sign in</button>
+    </form>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="/js/site.js" defer></script>
+</body></html>

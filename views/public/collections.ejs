@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<section class="locked">
+  <div class="wrap">
+    <h1>Wholesale catalog</h1>
+    <p class="lead"><% if (total) { %><%= total %> designs. <% } %>Prices are for approved trade buyers.</p>
+    <div class="actions">
+      <% if (customer) { %><a class="btn btn-light" href="/catalog">Open your catalog</a>
+      <% } else { %><a class="btn btn-light" href="/request-access">Apply for access</a><a class="btn btn-outline-light" href="/login">Log in</a><% } %>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Collections</h2>
+    </div>
+    <ol class="index">
+      <% collections.forEach(function(c){ %>
+        <li><a href="<%= customer && c.n ? '/catalog/c/' + c.slug : '/request-access' %>">
+          <span class="thumb"><img src="<%= c.cover_image %>" alt="" loading="lazy" width="336" height="252"></span>
+          <span><span class="name"><%= c.title %></span><span class="desc"><%= c.description %></span></span>
+          <span class="count"><% if (!customer) { %><svg class="lock-ico" aria-label="Private"><use href="#i-lock"/></svg><% } %><%= c.n ? c.n + ' designs' : '' %></span>
+        </a></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+<%- include('../partials/footer') %>

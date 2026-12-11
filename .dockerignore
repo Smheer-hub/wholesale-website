@@ -1,0 +1,8 @@
+node_modules
+.env
+data/site.db*
+data/uploads
+data/outbox
+data/catalog-media
+data/backups
+qa

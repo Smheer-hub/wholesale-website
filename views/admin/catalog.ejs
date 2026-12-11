@@ -1,0 +1,97 @@
+<%
+  const qs = function (extra) { const o = Object.assign({ c: coll ? coll.slug : '', q: q, show: show }, extra); Object.keys(o).forEach(function (k) { if (!o[k]) delete o[k]; }); return new URLSearchParams(o).toString(); };
+  const here = '/admin/catalog' + (qs({ page: page > 1 ? page : '' }) ? '?' + qs({ page: page > 1 ? page : '' }) : '');
+%>
+<%- include('_top', { topActions: (coll ? '<a class="btn btn-sm btn-ghost" href="/admin/catalog">&larr; All collections</a> <a class="btn btn-sm btn-ghost" href="/admin/catalog?c=' + coll.slug + '#settings">Settings</a> ' : '<a class="btn btn-sm btn-ghost" href="/admin/catalogs">Upload a catalog file</a> ') + '<a class="btn btn-sm" href="/admin/products/new' + (coll ? '?c=' + coll.slug : '') + '">+ New design</a>' }) %>
+
+<% if (!coll) { %>
+<div class="panel" id="collections">
+  <div class="panel-h"><h3>Collections</h3><span class="tiny muted"><%= cols.length %> collection<%= cols.length === 1 ? '' : 's' %> · <%= all %> design<%= all === 1 ? '' : 's' %> in total</span></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Collection</th><th>Designs</th><th>Live</th><th>Missing photo</th><th>Visible to buyers</th><th></th></tr></thead><tbody>
+    <% if (!cols.length) { %><tr><td colspan="6" class="muted">No collections yet. Create one below or upload a catalog file.</td></tr><% } %>
+    <% cols.forEach(function(c){ %><tr class="rowlink <%= coll && coll.id === c.id ? 'unseen' : '' %>" data-href="?c=<%= c.slug %>"><td><a href="?c=<%= c.slug %>"><b><%= c.title %></b></a></td><td><%= c.n %></td><td><%= c.active || 0 %></td><td><%= c.noimg || 0 %></td><td><%= c.is_active ? 'Yes' : 'Hidden' %></td><td class="nowrap"><a href="?c=<%= c.slug %>#settings">Settings</a></td></tr><% }) %>
+  </tbody></table></div>
+  <details class="edit-box"><summary>Add a collection</summary><div class="panel-b">
+    <form method="post" action="/admin/collections/new" data-validate novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row-2">
+        <div class="field"><label for="nc-title">Name</label><input id="nc-title" type="text" name="title" maxlength="80" required><div class="err">Give the collection a name.</div></div>
+        <div class="field"><label for="nc-desc">Short description <span class="opt">(optional)</span></label><input id="nc-desc" type="text" name="description" maxlength="300"></div>
+      </div>
+      <label class="check small mb-s"><input type="checkbox" name="is_active" checked> Visible in the catalog</label>
+      <button class="btn btn-sm" type="submit" data-loading>Create collection</button>
+    </form>
+  </div></details>
+</div>
+<% } %>
+
+<div class="panel" id="designs">
+  <div class="panel-h"><h3><%= coll ? 'Designs' : 'All designs' %></h3><span class="tiny muted"><%= total %> design<%= total === 1 ? '' : 's' %><%= pages > 1 ? ' · page ' + page + ' of ' + pages : '' %></span></div>
+  <form class="filters" method="get" action="/admin/catalog#designs">
+    <label class="grow">Find by reference, name or details<input type="search" name="q" value="<%= q %>" placeholder="e.g. EX172"></label>
+    <label>Collection<select name="c"><option value="">All collections</option><% cols.forEach(function (c) { %><option value="<%= c.slug %>" <%= coll && coll.id === c.id ? 'selected' : '' %>><%= c.title %></option><% }) %></select></label>
+    <label>Show<select name="show"><% [['','All designs'],['live','Live only'],['hidden','Hidden only'],['nophoto','Missing photo'],['noprice','Missing price'],['new','Marked new']].forEach(function (o) { %><option value="<%= o[0] %>" <%= show === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></label>
+    <button class="btn btn-sm" type="submit">Apply</button>
+    <% if (q || show || coll) { %><a class="btn btn-sm btn-ghost" href="/admin/catalog#designs">Clear</a><% } %>
+  </form>
+  <% if (!products.length) { %>
+    <div class="panel-b muted"><% if (coll && !q && !show) { %>This collection is empty. <a href="/admin/products/new?c=<%= coll.slug %>">Add a design</a> or <a href="/admin/catalogs">upload a catalog file</a>.<% } else { %><%= all ? 'No designs match these filters.' : 'No designs yet. Add one, or upload a catalog file.' %><% } %></div>
+  <% } else { %>
+  <form method="post" action="/admin/products/bulk" data-needs-selection>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= here %>#designs">
+    <div class="bulkbar">
+      <label class="check small"><input type="checkbox" data-select-all-name="ids"><span>Select all on this page</span></label>
+      <span class="grow"></span>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="publish">Make live</button>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="hide">Hide</button>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="mark_new">Mark new</button>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="unmark_new">Unmark new</button>
+      <select name="target" aria-label="Move to collection"><option value="">Move to…</option><% cols.forEach(function (c) { %><option value="<%= c.id %>"><%= c.title %></option><% }) %></select>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="move" data-needs-target>Move</button>
+      <button class="btn btn-sm btn-danger" type="submit" name="op" value="delete" data-confirm-click="Delete the selected designs permanently? (Tip: Hide keeps them for later.)">Delete</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="sel"><span class="sr-only">Select</span></th><th>Photo</th><th>Ref</th><th>Collection</th><th>Price from</th><th>Details</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>
+      <% products.forEach(function(p){ %><tr class="rowlink" data-href="/admin/products/<%= p.id %>">
+        <td class="sel"><input type="checkbox" name="ids" value="<%= p.id %>" aria-label="Select <%= p.ref %>"></td>
+        <td><% if (p.image) { %><img class="thumb" src="/catalog/media/<%= p.image.replace(/\.(jpg|png|webp)$/, '_t.$1') %>" alt="" loading="lazy"><% } else { %><span class="tiny text-bad">No photo</span><% } %></td>
+        <td class="nowrap"><b><%= p.ref %></b><%= p.is_new ? ' · new' : '' %><% if (p.title) { %><div class="tiny muted"><%= p.title %></div><% } %></td><td><%= p.ctitle %></td><td><%= p.price_from !== null ? u.money(p.price_from) : '—' %></td>
+        <td class="small muted"><%= JSON.parse(p.details).join(', ').slice(0, 80) %></td>
+        <td class="tiny"><% if (p.src_id) { %><a href="/admin/catalogs/<%= p.src_id %>"><%= p.src_title %></a><% } else { %><span class="muted">Added by hand</span><% } %></td>
+        <td><span class="status <%= p.is_active ? 'active' : 'disabled' %>"><%= p.is_active ? 'Live' : 'Hidden' %></span></td>
+        <td><a href="/admin/products/<%= p.id %>">Edit</a></td>
+      </tr><% }) %>
+    </tbody></table></div>
+  </form>
+  <% if (pages > 1) { %><div class="pager-sm">
+    <% const win = []; for (let i = 1; i <= pages; i++) { if (i === 1 || i === pages || Math.abs(i - page) <= 2) win.push(i); } let last = 0; win.forEach(function (i) { if (i - last > 1) { %><span class="muted">…</span><% } last = i; %><% if (i === page) { %><span class="cur"><%= i %></span><% } else { %><a href="?<%= qs({ page: i }) %>#designs"><%= i %></a><% } %><% }) %>
+  </div><% } %>
+  <% } %>
+</div>
+<% if (coll) { %>
+<details class="panel edit-box coll-settings" id="settings"><summary>Collection settings &amp; delete</summary>
+<div class="cols-2 panel-b">
+  <div class="panel"><div class="panel-h"><h3><%= coll.title %> settings</h3></div><div class="panel-b">
+    <form method="post" action="/admin/collections/<%= coll.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row-3"><div class="field"><label>Title</label><input type="text" name="title" value="<%= coll.title %>"></div><div class="field"><label>Sort order</label><input type="number" name="sort" value="<%= coll.sort %>"></div><div class="field"><label>&nbsp;</label><label class="check small"><input type="checkbox" name="is_active" <%= coll.is_active ? 'checked' : '' %>> Visible in catalog</label></div></div>
+      <div class="field"><label>Short description</label><input type="text" name="description" value="<%= coll.description || '' %>" maxlength="300"></div>
+      <div class="field"><label>“Things to know” notes (one per line)</label><textarea name="notes" rows="5"><%= JSON.parse(coll.notes || '[]').join('\n') %></textarea></div>
+      <button class="btn btn-sm" type="submit">Save collection</button>
+    </form>
+  </div></div>
+  <div class="panel danger-zone"><div class="panel-h"><h3>Delete collection</h3></div><div class="panel-b">
+    <% const thisCount = (cols.find(function (c) { return c.id === coll.id; }) || {}).n || 0; %>
+    <form method="post" action="/admin/collections/<%= coll.id %>/delete" data-confirm="Delete the collection “<%= coll.title %>”? This can’t be undone.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% if (thisCount) { %>
+        <p class="small muted">It has <%= thisCount %> design<%= thisCount === 1 ? '' : 's' %>. What should happen to <%= thisCount === 1 ? 'it' : 'them' %>?</p>
+        <label class="check small"><input type="radio" name="mode" value="move" checked><span>Move them to
+          <select name="target" aria-label="Target collection"><% cols.filter(function (c) { return c.id !== coll.id; }).forEach(function (c) { %><option value="<%= c.id %>"><%= c.title %></option><% }) %></select></span></label>
+        <label class="check small mt-s"><input type="radio" name="mode" value="delete"><span>Delete them too (with their photos)</span></label>
+      <% } else { %><p class="small muted">This collection is empty.</p><% } %>
+      <button class="btn btn-sm btn-danger mt-s" type="submit">Delete collection</button>
+    </form>
+  </div></div>
+</div>
+</details>
+<% } %>
+<%- include('_bottom') %>

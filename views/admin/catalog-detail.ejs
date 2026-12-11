@@ -1,0 +1,146 @@
+<%- include('_top', { topActions: '<a class="btn btn-sm btn-ghost" href="/admin/catalogs">← All catalog uploads</a>' }) %>
+<%
+  const STATUS = { queued: 'Waiting to be read', processing: 'Reading the file…', ready: 'Imported', partial: 'Imported with notes', failed: 'Import failed' };
+  const s = k.statsObj || {};
+  const busy = k.status === 'queued' || k.status === 'processing';
+  const kb = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  const isSeed = k.file_type === 'seed';
+  const fq = function (extra) { const o = Object.assign({ q: filter.q, show: filter.show, c: filter.c || '' }, extra); Object.keys(o).forEach(function (x) { if (!o[x]) delete o[x]; }); return new URLSearchParams(o).toString(); };
+%>
+<% if (busy) { %>
+  <div class="alertbar" id="cat-busy" data-status-url="/admin/catalogs/<%= k.id %>/status" role="status">
+    <span><span class="spinner" aria-hidden="true"></span> <b><%= STATUS[k.status] %></b> Large PDFs with many photos can take a minute or two. This page refreshes by itself.</span>
+  </div>
+<% } else if (k.status === 'failed') { %>
+  <div class="banner error" role="alert"><strong>We couldn’t import this file.</strong><br><%= k.error %>
+    <form method="post" action="/admin/catalogs/<%= k.id %>/retry" class="mt-s"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit" data-loading>Extract again</button> <a class="btn btn-sm btn-ghost" href="/admin/catalogs#upload">Upload a different file</a></form>
+  </div>
+<% } %>
+
+<div class="stats">
+  <div class="stat"><div class="k">Status</div><div class="v v-sm"><span class="status k-<%= k.status %>"><%= STATUS[k.status] %></span></div><div class="s"><%= k.processed_at ? 'Read ' + u.fmtDate(k.processed_at, true) : 'Uploaded ' + u.fmtDate(k.created_at, true) %></div></div>
+  <div class="stat"><div class="k">Designs found</div><div class="v"><%= busy ? '…' : (s.found || 0) %></div><div class="s"><%= s.created || 0 %> added · <%= s.updated || 0 %> updated<%= s.skipped ? ' · ' + s.skipped + ' left unchanged' : '' %></div></div>
+  <div class="stat"><div class="k">Photos imported</div><div class="v"><%= busy ? '…' : (s.photos || 0) %></div><div class="s"><%= s.no_photo ? s.no_photo + ' design' + (s.no_photo === 1 ? '' : 's') + ' without a photo' : 'Every design has a photo' %></div></div>
+  <div class="stat"><div class="k">Live in catalog</div><div class="v"><%= ((counts.created && counts.created.live) || 0) + ((counts.updated && counts.updated.live) || 0) %></div><div class="s">of <%= total %> linked design<%= total === 1 ? '' : 's' %></div></div>
+</div>
+
+<% if (k.warningsList.length) { %>
+  <div class="panel"><div class="panel-h"><h3>Things to check</h3><span class="tiny muted"><%= k.warningsList.length %> note<%= k.warningsList.length === 1 ? '' : 's' %> from the import</span></div>
+    <div class="panel-b"><ul class="warn-list"><% k.warningsList.forEach(function (w) { %><li><%= w %></li><% }) %></ul></div></div>
+<% } %>
+
+<div class="cols-2">
+  <div class="panel"><div class="panel-h"><h3>Catalog details</h3></div><div class="panel-b">
+    <form method="post" action="/admin/catalogs/<%= k.id %>" novalidate data-validate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="k-title">Name</label><input id="k-title" type="text" name="title" value="<%= k.title %>" maxlength="120" required><div class="err">Please give the catalog a name.</div></div>
+      <div class="field"><label for="k-desc">Internal note <span class="opt">(optional, only admins see it)</span></label><textarea id="k-desc" name="description" rows="3" maxlength="1000"><%= k.description || '' %></textarea></div>
+<% if (!isSeed) { %>
+      <div class="field"><label for="k-coll">Collection</label>
+        <select id="k-coll" name="collection_id"><% if (!k.collection_id) { %><option value="">—</option><% } %><% cols.forEach(function (c) { %><option value="<%= c.id %>" <%= c.id === k.collection_id ? 'selected' : '' %>><%= c.title %></option><% }) %></select>
+        <div class="help">Choosing another collection moves the designs this file added into it.</div></div>
+      <% } else { %><p class="small muted">These designs are spread over <%= itemColls.length %> collection<%= itemColls.length === 1 ? '' : 's' %>. Move single designs with <em>Edit all</em>, or in bulk from <a href="/admin/catalog">Catalog › All designs</a>.</p><% } %>
+      <button class="btn btn-sm" type="submit" data-loading>Save details</button>
+    </form>
+  </div></div>
+  <div>
+    <% if (isSeed) { %>
+    <div class="panel"><div class="panel-h"><h3>Source</h3></div><div class="panel-b small">
+      <dl class="kv kv-sm">
+        <dt>Type</dt><dd><span class="ftype ftype-seed">SEED</span> Pre-loaded when the website was set up</dd>
+        <dt>Designs</dt><dd><%= allTotal %> in <%= itemColls.length %> collection<%= itemColls.length === 1 ? '' : 's' %></dd>
+        <dt>Listed here</dt><dd><%= u.fmtDate(k.created_at, true) %></dd>
+      </dl>
+      <p class="tiny muted mt-s">There is no uploaded file to download or read again. Every design below can be edited, hidden or deleted.</p>
+    </div></div>
+    <% } else { %>
+    <div class="panel"><div class="panel-h"><h3>Uploaded file</h3></div><div class="panel-b small">
+      <dl class="kv kv-sm">
+        <dt>File</dt><dd><span class="ftype ftype-<%= k.file_type %>"><%= k.file_type.toUpperCase() %></span> <%= k.original_name %></dd>
+        <dt>Type · size</dt><dd><%= typeLabel[k.file_type] %> · <%= kb(k.size) %><%= s.pages ? ' · ' + s.pages + ' pages' : '' %></dd>
+        <dt>Existing references</dt><dd><%= k.on_duplicate === 'skip' ? 'Left unchanged' : 'Updated from this file' %></dd>
+        <dt>New designs</dt><dd><%= k.publish ? 'Made live straight away' : 'Added hidden, for review' %></dd>
+        <dt>Uploaded by</dt><dd><%= (k.uploaded_by || '').replace(/^admin:/, '') %>, <%= u.fmtDate(k.created_at, true) %></dd>
+      </dl>
+      <div class="flex mt-s">
+        <a class="btn btn-sm btn-ghost" href="/admin/catalogs/<%= k.id %>/file">Download original</a>
+        <% if (!busy) { %><form method="post" action="/admin/catalogs/<%= k.id %>/retry" data-confirm="Read the file again? Designs this file added will be re-created from the file, so any edits you made to them here will be lost."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Extract again</button></form><% } %>
+      </div>
+    </div></div>
+    <% } %>
+    <% if (k.termsList.length && k.collection_id) { %>
+    <div class="panel"><div class="panel-h"><h3>“Things to know” in the file</h3></div><div class="panel-b small">
+      <ul class="howto"><% k.termsList.forEach(function (t) { %><li><%= t %></li><% }) %></ul>
+      <form method="post" action="/admin/catalogs/<%= k.id %>/apply-terms" data-confirm="Replace the notes of <%= k.collection_title %> with these?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Use these notes for <%= k.collection_title %></button></form>
+    </div></div>
+    <% } %>
+  </div>
+</div>
+
+<div class="panel" id="designs">
+  <div class="panel-h"><h3><%= isSeed ? 'Designs' : 'Extracted designs' %></h3><span class="tiny muted"><%= total %><%= total !== allTotal ? ' of ' + allTotal : '' %> design<%= allTotal === 1 ? '' : 's' %><%= pages > 1 ? ' · page ' + page + ' of ' + pages : '' %></span></div>
+  <% if (allTotal) { %>
+  <form class="filters" method="get" action="/admin/catalogs/<%= k.id %>#designs">
+    <label class="grow">Find by reference or name<input type="search" name="q" value="<%= filter.q %>" placeholder="e.g. EX172"></label>
+    <% if (itemColls.length > 1) { %><label>Collection<select name="c"><option value="">All</option><% itemColls.forEach(function (c) { %><option value="<%= c.id %>" <%= filter.c === c.id ? 'selected' : '' %>><%= c.title %> (<%= c.n %>)</option><% }) %></select></label><% } %>
+    <label>Show<select name="show"><% [['','All designs'],['live','Live only'],['hidden','Hidden only'],['nophoto','Missing photo'],['noprice','Missing price']].forEach(function (o) { %><option value="<%= o[0] %>" <%= filter.show === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></label>
+    <button class="btn btn-sm" type="submit">Apply</button><% if (filter.q || filter.show || filter.c) { %><a class="btn btn-sm btn-ghost" href="/admin/catalogs/<%= k.id %>#designs">Clear</a><% } %>
+  </form>
+  <% } %>
+  <% if (!items.length) { %>
+    <div class="panel-b muted"><%= busy ? 'Designs will appear here once the file has been read.' : (k.status === 'failed' ? 'Nothing was imported from this file.' : (allTotal ? 'No designs match these filters.' : 'This catalog has no designs linked to it any more.')) %></div>
+  <% } else { %>
+  <form method="post" action="/admin/catalogs/<%= k.id %>/items" class="items-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="ids" value="<%= items.map(function (p) { return p.id; }).join(',') %>">
+    <input type="hidden" name="page" value="<%= page %>">
+    <input type="hidden" name="f_q" value="<%= filter.q %>"><input type="hidden" name="f_show" value="<%= filter.show %>"><input type="hidden" name="f_c" value="<%= filter.c || '' %>">
+    <!-- pressing Enter in a field saves the table (the first submit button in a form is the Enter-key default) -->
+    <button type="submit" name="op" value="save" class="sr-only" tabindex="-1" aria-hidden="true">Save</button>
+    <div class="bulkbar">
+      <label class="check small"><input type="checkbox" data-select-all><span>Select all on this page</span></label>
+      <span class="grow"></span>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="publish">Make live</button>
+      <button class="btn btn-sm btn-ghost" type="submit" name="op" value="hide">Hide</button>
+      <button class="btn btn-sm btn-danger" type="submit" name="op" value="delete" data-confirm-click="Delete the selected designs permanently?">Delete</button>
+      <button class="btn btn-sm" type="submit" name="op" value="save" data-loading>Save changes</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl tbl-edit">
+      <thead><tr><th><span class="sr-only">Select</span></th><th>Photo</th><th>Reference</th><th>Name</th><th>Price from (USD)</th><th>Details from the file</th><th>Live</th><th>Source</th><th></th></tr></thead>
+      <tbody>
+      <% items.forEach(function (p) { const det = JSON.parse(p.details || '[]'); const vars = JSON.parse(p.variants || '[]'); %>
+        <tr>
+          <td><input type="checkbox" name="sel_<%= p.id %>" aria-label="Select <%= p.ref %>"></td>
+          <td><% if (p.image) { %><img class="thumb" src="/catalog/media/<%= p.image.replace(/\.(jpg|png|webp)$/, '_t.$1') %>" alt="" loading="lazy"><% } else { %><span class="tiny text-bad">No photo</span><% } %></td>
+          <td><input class="in-ref" type="text" name="ref_<%= p.id %>" value="<%= p.ref %>" maxlength="20" required pattern="[A-Za-z.]{1,6}[0-9]{1,5}[A-Za-z]?" aria-label="Reference"></td>
+          <td><input class="in-title" type="text" name="title_<%= p.id %>" value="<%= p.title || '' %>" maxlength="120" placeholder="—" aria-label="Name"></td>
+          <td><input class="in-price" type="number" step="0.01" min="0" name="price_<%= p.id %>" value="<%= p.price_from === null ? '' : p.price_from %>" placeholder="On request" aria-label="Price from"></td>
+          <td class="small muted det"><%= det.join(' · ') %><% if (vars.length) { %><div class="tiny"><%= vars.length %> size/price option<%= vars.length === 1 ? '' : 's' %>: <%= vars.slice(0, 3).map(function (v) { return v.size + ' ' + v.price; }).join(', ') %><%= vars.length > 3 ? '…' : '' %></div><% } %></td>
+          <td><input type="checkbox" name="live_<%= p.id %>" <%= p.is_active ? 'checked' : '' %> aria-label="Live"></td>
+          <td class="tiny nowrap"><span class="status <%= p.action === 'created' ? 'k-ready' : 'under_review' %>"><%= p.action === 'created' ? 'Added' : 'Updated' %></span><div class="muted"><%= p.ctitle %><%= p.src_page ? ' · p.' + p.src_page : '' %></div></td>
+          <td class="nowrap"><a href="/admin/products/<%= p.id %>">Edit all</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  </form>
+  <% if (pages > 1) { %><div class="pager-sm"><% for (let i = 1; i <= pages; i++) { %><% if (i === page) { %><span class="cur"><%= i %></span><% } else { %><a href="?<%= fq({ page: i }) %>#designs"><%= i %></a><% } %><% } %></div><% } %>
+  <% } %>
+</div>
+
+<div class="cols-2">
+  <div class="panel"><div class="panel-h"><h3>History</h3></div><div class="panel-b"><ul class="log">
+    <% history.forEach(function (l) { %><li><time><%= u.fmtDate(l.created_at, true) %></time><span><code><%= l.action %></code><div class="tiny muted"><%= l.actor %><%= l.detail ? ' — ' + l.detail : '' %></div></span></li><% }) %>
+    <% if (!history.length) { %><li class="muted">Nothing yet.</li><% } %>
+  </ul></div></div>
+  <div class="panel danger-zone"><div class="panel-h"><h3>Delete this catalog</h3></div><div class="panel-b">
+    <form method="post" action="/admin/catalogs/<%= k.id %>/delete" data-confirm="Delete “<%= k.title %>”? This can’t be undone.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="check small"><input type="radio" name="keep_designs" value="remove" checked><span>Also delete the <%= (counts.created && counts.created.n) || 0 %> design<%= ((counts.created && counts.created.n) || 0) === 1 ? '' : 's' %> <%= isSeed ? 'it contains (and their photos)' : 'this file added' %></span></label>
+      <label class="check small mt-s"><input type="radio" name="keep_designs" value="keep"><span>Keep the designs in the catalog, only remove <%= isSeed ? 'this list' : 'the uploaded file' %></span></label>
+      <p class="tiny muted mt-s">Designs that already existed and were only updated by this file are never deleted.</p>
+      <button class="btn btn-sm btn-danger" type="submit" <%= k.status === 'processing' ? 'disabled' : '' %>>Delete catalog</button>
+    </form>
+  </div></div>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,26 @@
+<dialog class="pmodal" id="pmodal" aria-labelledby="pm-ref">
+  <button class="pm-close" type="button" data-close aria-label="Close">&times;</button>
+  <div class="pm-grid">
+    <div class="pm-img"><img id="pm-img" alt=""></div>
+    <div class="pm-body">
+      <span class="muted" id="pm-coll"></span>
+      <h2 id="pm-ref"></h2>
+      <div class="pm-price" id="pm-price"></div>
+      <ul class="pm-details" id="pm-details"></ul>
+      <table class="vtable" id="pm-variants" hidden><thead><tr><th>Size</th><th>Finish</th><th>Price</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="label">Quantity (pairs / pieces)</div>
+      <div class="flex">
+        <div class="qty"><button type="button" data-q="-1" aria-label="Decrease">−</button><input id="pm-qty" type="number" min="5" step="1" value="5" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase">+</button></div>
+        <span class="small muted">Minimum 5 per design</span>
+      </div>
+      <div class="pm-actions">
+        <button class="btn btn-brass" type="button" id="pm-add">Add to enquiry list</button>
+        <a class="btn btn-ghost" id="pm-wa" target="_blank" rel="noopener" href="#">Ask on WhatsApp</a>
+      </div>
+      <p class="pm-note">Photos show raw brass. Other finishes on request.</p>
+    </div>
+  </div>
+</dialog>
+<input type="hidden" id="wa-number" value="<%= biz.whatsapp %>">
+<input type="hidden" id="list-owner" value="<%= customer ? 'c' + customer.id : 'admin' %>">
+<a class="list-fab" id="list-fab" href="/catalog/enquiry" hidden><span><b id="list-count">0</b> designs in your enquiry list</span><span class="btn btn-light btn-sm">Review</span></a>

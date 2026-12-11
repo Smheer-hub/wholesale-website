@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<section class="section">
+  <div class="wrap wrap-narrow">
+    <div class="success-mark"><svg><use href="#i-check"/></svg></div>
+    <h1>Application received</h1>
+    <p class="lead">Thank you. We’ll check your details and email you, usually within 1–2 working days.</p>
+    <% if (appId) { %><p class="muted mb-0">Your application ID</p><span class="appid"><%= appId %></span><% } %>
+    <p class="muted small mt-m">Questions? WhatsApp <a href="https://wa.me/<%= biz.whatsapp %>"><%= biz.phones[0].display %></a> with your application ID.</p>
+    <div class="flex mt-m"><a class="btn" href="/">Back to home</a><a class="btn btn-ghost" href="/wholesale">Trade terms</a></div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

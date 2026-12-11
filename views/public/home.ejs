@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Handmade brass jewellery, sold wholesale.</h1>
+      <p class="lead">Spirals, hoops, ear cuffs, chokers, rings and tiaras in brass and natural stone.</p>
+      <div class="hero-cta">
+        <a class="btn" href="/request-access">Apply for wholesale access</a>
+        <a class="btn btn-ghost" href="/wholesale">Trade terms</a>
+      </div>
+      <p class="hero-note"><% if (total) { %><%= total %> designs · <% } %>Minimum 5 pairs per design · Worldwide shipping</p>
+    </div>
+    <figure class="hero-figure">
+      <div class="main"><img src="/img/brand/hero.jpg" alt="Brass collar necklace with turquoise" width="700" height="875" fetchpriority="high"></div>
+      <div class="inset"><img src="/img/brand/craft-1.jpg" alt="Brass ear cuffs" width="400" height="400"></div>
+    </figure>
+  </div>
+</section>
+
+<% if (collections.length) { %>
+<section class="section mist">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Collections</h2>
+      <p class="lead">Prices are shown to approved trade buyers.</p>
+    </div>
+    <ol class="index">
+      <% collections.forEach(function(c){ %>
+        <li><a href="<%= customer && c.n ? '/catalog/c/' + c.slug : '/collections' %>">
+          <span class="thumb"><img src="<%= c.cover_image %>" alt="" loading="lazy" width="336" height="252"></span>
+          <span><span class="name"><%= c.title %></span><span class="desc"><%= c.description %></span></span>
+          <% if (c.n) { %><span class="count"><%= c.n %> designs</span><% } %>
+        </a></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap split">
+    <figure class="pair">
+      <div class="a"><img src="/img/brand/craft-5.jpg" alt="Brass collar necklace on a display bust" loading="lazy"></div>
+      <div class="b"><img src="/img/brand/craft-2.jpg" alt="Moonstone ring" loading="lazy"></div>
+    </figure>
+    <div>
+      <h2>Our workshop</h2>
+      <p class="lead">Every piece is made and finished by hand in our workshop.</p>
+      <dl class="specs">
+        <dt>Metal</dt><dd>Brass, lead and nickel free</dd>
+        <dt>Finishes</dt><dd>Raw brass, silver, gold plated, anti-tarnish coating</dd>
+        <dt>Stones</dt><dd>Moonstone, labradorite, tiger eye, rose quartz, lapis, onyx, turquoise, carnelian</dd>
+        <dt>Dispatch</dt><dd>Same day from stock, or 20–25 working days</dd>
+      </dl>
+      <div class="hero-cta mt-m">
+        <a class="btn" href="/request-access">Apply now</a>
+        <a class="btn btn-ghost" href="https://wa.me/<%= biz.whatsapp %>" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

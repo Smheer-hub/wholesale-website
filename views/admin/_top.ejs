@@ -1,0 +1,30 @@
+<%- include('../partials/head', { adminCss: true }) %>
+<body class="admin">
+<%- include('../partials/icons') %>
+<div class="adm">
+  <aside class="adm-side" id="adm-side">
+    <a class="adm-brand" href="/admin"><img src="/img/brand/monogram-ink.png" alt=""><span><b><%= biz.name %></b><small>Admin</small></span></a>
+    <nav class="adm-nav">
+      <a href="/admin" class="<%= section === 'dashboard' ? 'active' : '' %>"><svg><use href="#i-grid"/></svg> Dashboard</a>
+      <div class="label">Verification</div>
+      <a href="/admin/applications" class="<%= section === 'applications' ? 'active' : '' %>"><svg><use href="#i-doc"/></svg> Applications <% if (badges.newApps) { %><span class="badge"><%= badges.newApps %></span><% } %></a>
+      <a href="/admin/customers" class="<%= section === 'customers' ? 'active' : '' %>"><svg><use href="#i-shield"/></svg> Approved customers</a>
+      <div class="label">Business</div>
+      <a href="/admin/enquiries" class="<%= section === 'enquiries' ? 'active' : '' %>"><svg><use href="#i-list"/></svg> Order enquiries <% if (badges.newEnq) { %><span class="badge"><%= badges.newEnq %></span><% } %></a>
+      <a href="/admin/messages" class="<%= section === 'messages' ? 'active' : '' %>"><svg><use href="#i-mail"/></svg> Messages <% if (badges.unread) { %><span class="badge"><%= badges.unread %></span><% } %></a>
+      <a href="/admin/catalog" class="<%= section === 'catalog' || section === 'products' ? 'active' : '' %>"><svg><use href="#i-box"/></svg> Catalog</a>
+      <a href="/admin/catalogs" class="<%= section === 'catalogs' ? 'active' : '' %>"><svg><use href="#i-upload"/></svg> Catalog uploads <% if (badges.importing) { %><span class="badge"><%= badges.importing %></span><% } %></a>
+      <a href="/catalog" target="_blank"><svg><use href="#i-web"/></svg> Preview catalog</a>
+      <div class="label">Settings</div>
+      <a href="/admin/team" class="<%= section === 'team' ? 'active' : '' %>"><svg><use href="#i-user"/></svg> Team &amp; security</a>
+    </nav>
+    <div class="adm-foot">Signed in as<br><b><%= admin.email %></b><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out</button></form></div>
+  </aside>
+  <div class="adm-main">
+    <div class="adm-top">
+      <button class="adm-menu" type="button" id="adm-menu" aria-label="Menu">☰</button>
+      <h1><%= title %></h1>
+      <div class="actions"><%- typeof topActions !== 'undefined' ? topActions : '' %></div>
+    </div>
+    <div class="toasts" id="toasts" aria-live="polite"><% if (flash) { %><div class="toast <%= flash.type %>" role="status"><%= flash.message %><button type="button" aria-label="Dismiss">&times;</button></div><% } %></div>
+    <div class="adm-body">

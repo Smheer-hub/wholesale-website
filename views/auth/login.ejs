@@ -1,0 +1,108 @@
+<%- include('../partials/header') %>
+<section class="auth-wrap">
+  <div class="auth-art" role="img" aria-label="Brass collar necklace"></div>
+  <div class="auth-form">
+    <div class="auth-box">
+      <% if (step === 'password' || step === 'email') { %>
+        <h1>Log in</h1>
+        <p class="muted">New here? <a href="/request-access">Apply for access</a>.</p>
+        <div class="auth-tabs" role="tablist" aria-label="How to log in">
+          <a role="tab" href="/login?next=<%= encodeURIComponent(next) %><%= email ? '&email=' + encodeURIComponent(email) : '' %>" aria-selected="<%= step === 'password' %>" class="<%= step === 'password' ? 'active' : '' %>">Password</a>
+          <a role="tab" href="/login?mode=code&next=<%= encodeURIComponent(next) %><%= email ? '&email=' + encodeURIComponent(email) : '' %>" aria-selected="<%= step === 'email' %>" class="<%= step === 'email' ? 'active' : '' %>">Email me a code</a>
+        </div>
+        <% if (error) { %><div class="banner error" role="alert"><%= error %></div><% } %>
+
+        <% if (step === 'password') { %>
+        <form method="post" action="/login" novalidate data-validate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field"><label for="email">Business email</label><input id="email" type="email" name="email" required autocomplete="username" <%= email ? '' : 'autofocus' %> value="<%= email %>"><div class="err">Please enter a valid email address.</div></div>
+          <div class="field">
+            <div class="flex-between label-row"><label for="password">Password</label><a class="small" href="/login/forgot?next=<%= encodeURIComponent(next) %><%= email ? '&email=' + encodeURIComponent(email) : '' %>">Forgot password?</a></div>
+            <div class="pw-wrap"><input id="password" type="password" name="password" required autocomplete="current-password" maxlength="200" <%= email ? 'autofocus' : '' %>><button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Show password" aria-pressed="false">Show</button></div>
+            <div class="err">Please enter your password.</div>
+          </div>
+          <label class="check small mb-s"><input type="checkbox" name="remember" <%= remember ? 'checked' : '' %>> Keep me logged in on this device for <%= cfg.customerSessionDays %> days</label>
+          <button class="btn btn-block" type="submit" data-loading>Log in</button>
+        </form>
+        <p class="small muted mt-m">No password yet? Approved buyers can <a href="/login/forgot?next=<%= encodeURIComponent(next) %><%= email ? '&email=' + encodeURIComponent(email) : '' %>">set a password</a> or log in with an <a href="/login?mode=code&next=<%= encodeURIComponent(next) %>">email code</a>.</p>
+        <% } else { %>
+        <p class="small muted">We’ll email you a 6-digit code.</p>
+        <form method="post" action="/login/code" novalidate data-validate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field"><label for="email">Business email</label><input id="email" type="email" name="email" required autocomplete="email" autofocus value="<%= email %>"><div class="err">Please enter a valid email address.</div></div>
+          <label class="check small mb-s"><input type="checkbox" name="remember" <%= remember ? 'checked' : '' %>> Keep me logged in on this device for <%= cfg.customerSessionDays %> days</label>
+          <button class="btn btn-block" type="submit" data-loading>Email me a code</button>
+        </form>
+        <% } %>
+        <p class="small muted mt-s">Not approved yet? <a href="/request-access">Apply for access</a>.</p>
+
+      <% } else if (step === 'code') { %>
+        <h1>Check your email</h1>
+        <p class="muted">We sent a 6-digit code to <strong><%= email %></strong>. It expires in <%= cfg.otpMinutes %> minutes.</p>
+        <% if (error) { %><div class="banner error" role="alert"><%= error %></div><% } else if (notice) { %><div class="banner success" role="status"><%= notice %></div><% } %>
+        <form method="post" action="/login/verify" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="email" value="<%= email %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <% if (remember) { %><input type="hidden" name="remember" value="on"><% } %>
+          <div class="field"><label for="code">Six-digit code</label><input id="code" class="code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus></div>
+          <button class="btn btn-block" type="submit" data-loading>Log in</button>
+        </form>
+        <form method="post" action="/login/code" class="mt-s">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="email" value="<%= email %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <input type="hidden" name="remember" value="<%= remember ? 'on' : 'off' %>">
+          <p class="small muted">Didn’t get it? <button class="linkish" type="submit">Send a new code</button> or <a href="/login?mode=code&next=<%= encodeURIComponent(next) %>">use a different email</a>. Prefer a password? <a href="/login?email=<%= encodeURIComponent(email) %>">Log in with your password</a>.</p>
+        </form>
+
+      <% } else if (step === 'forgot') { %>
+        <h1>Set or reset your password</h1>
+        <p class="muted">Enter your approved business email. We’ll send a code so you can choose a new password.</p>
+        <% if (error) { %><div class="banner error" role="alert"><%= error %></div><% } %>
+        <form method="post" action="/login/forgot" novalidate data-validate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field"><label for="email">Business email</label><input id="email" type="email" name="email" required autocomplete="email" autofocus value="<%= email %>"><div class="err">Please enter a valid email address.</div></div>
+          <button class="btn btn-block" type="submit" data-loading>Email me a code</button>
+        </form>
+        <p class="small muted mt-m"><a href="/login">← Back to log in</a></p>
+
+      <% } else if (step === 'reset') { %>
+        <h1>Choose a new password</h1>
+        <p class="muted">Enter the 6-digit code we sent to <strong><%= email %></strong> and your new password. The code expires in <%= cfg.otpMinutes %> minutes.</p>
+        <% if (error) { %><div class="banner error" role="alert"><%= error %></div><% } else if (notice) { %><div class="banner success" role="status"><%= notice %></div><% } %>
+        <form method="post" action="/login/reset" novalidate data-validate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="email" value="<%= email %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field"><label for="rcode">Six-digit code</label><input id="rcode" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus><div class="err">Enter the 6-digit code from the email.</div></div>
+          <div class="field">
+            <label for="newpw">New password</label>
+            <div class="pw-wrap"><input id="newpw" type="password" name="password" required minlength="<%= cfg.passwordMinLength %>" maxlength="200" autocomplete="new-password" data-strength><button type="button" class="pw-toggle" data-toggle-pw="newpw" aria-label="Show password" aria-pressed="false">Show</button></div>
+            <div class="pw-meter" aria-hidden="true"><span></span></div>
+            <div class="help">At least <%= cfg.passwordMinLength %> characters. A short phrase is easy to remember and hard to guess.</div>
+            <div class="err">Use at least <%= cfg.passwordMinLength %> characters.</div>
+          </div>
+          <div class="field"><label for="confirm">Type it again</label><input id="confirm" type="password" name="confirm" required autocomplete="new-password" data-match="newpw"><div class="err">The two passwords don’t match.</div></div>
+          <button class="btn btn-block" type="submit" data-loading>Save password and log in</button>
+        </form>
+        <form method="post" action="/login/forgot" class="mt-s">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="email" value="<%= email %>"><input type="hidden" name="next" value="<%= next %>">
+          <p class="small muted">Didn’t get it? <button class="linkish" type="submit">Send a new code</button> or <a href="/login">go back to log in</a>.</p>
+        </form>
+
+      <% } else { %>
+        <div role="alert">
+          <h1>Catalog access restricted</h1>
+          <p>Your email has not yet been approved for wholesale catalog access.</p>
+          <p class="small muted">If you’ve already applied, we’ll email you once it’s reviewed.</p>
+          <div class="flex mt-m"><a class="btn" href="/request-access">Apply for access</a><a class="btn btn-ghost" href="/login">Try another email</a></div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

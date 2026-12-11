@@ -1,0 +1,19 @@
+<%- include('_top', { topActions: '<a class="btn btn-sm btn-ghost" href="#add">+ Add customer manually</a>' }) %>
+<div class="panel">
+  <div class="tabs">
+    <% [['','All'],['active','Active'],['disabled','Disabled'],['revoked','Revoked']].forEach(function(t){ %><a href="?status=<%= t[0] %>&q=<%= encodeURIComponent(query.q || '') %>" class="<%= (query.status || '') === t[0] ? 'active' : '' %>"><%= t[1] %></a><% }) %>
+  </div>
+  <form class="filters" method="get"><input type="hidden" name="status" value="<%= query.status || '' %>"><label class="grow">Search by email or business<input type="search" name="q" value="<%= query.q || '' %>"></label><button class="btn btn-sm" type="submit">Search</button></form>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Business</th><th>Email</th><th>Name</th><th>Phone</th><th>Location</th><th>Approved</th><th>Last login</th><th>Catalog access</th></tr></thead><tbody>
+    <% if (!rows.length) { %><tr><td colspan="8" class="muted">No customers found.</td></tr><% } %>
+    <% rows.forEach(function(c){ %><tr class="rowlink" data-href="/admin/customers/<%= c.id %>"><td><a href="/admin/customers/<%= c.id %>"><b><%= c.business_name %></b></a></td><td><%= c.email %></td><td><%= c.full_name %></td><td class="nowrap"><%= c.phone || '—' %></td><td><%= [c.city, c.country].filter(Boolean).join(', ') || '—' %></td><td class="nowrap"><%= u.fmtDate(c.approved_at) %></td><td class="nowrap"><%= c.last_login_at ? u.fmtDate(c.last_login_at, true) : 'Never' %></td><td><span class="status <%= c.access_status %>"><%= u.STATUS_LABEL[c.access_status] %></span></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<div class="panel" id="add"><div class="panel-h"><h3>Add a customer manually</h3><span class="tiny muted">For buyers you’ve already verified offline</span></div><div class="panel-b">
+  <form method="post" action="/admin/customers/add"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row-3"><div class="field"><label>Email</label><input type="email" name="email" required></div><div class="field"><label>Full name</label><input type="text" name="full_name" required></div><div class="field"><label>Business name</label><input type="text" name="business_name" required></div></div>
+    <div class="row-3"><div class="field"><label>Phone</label><input type="tel" name="phone"></div><div class="field"><label>Country</label><input type="text" name="country"></div><div class="field"><label>&nbsp;</label><label class="check small"><input type="checkbox" name="notify" checked> Send approval email</label></div></div>
+    <button class="btn btn-sm" type="submit">Add to whitelist</button>
+  </form>
+</div></div>
+<%- include('_bottom') %>

@@ -1,0 +1,14 @@
+<button type="button" class="pcard" data-product
+  data-ref="<%= p.ref %>" data-coll="<%= p.collection_title %>" data-full="<%= p.full || '' %>" data-price="<%= p.price_from === null ? '' : p.price_from %>"
+  data-details="<%= JSON.stringify(p.details) %>" data-variants="<%= JSON.stringify(p.variants) %>" aria-label="View <%= p.ref %>">
+  <div class="im">
+    <% if (p.thumb) { %><img src="<%= p.thumb %>" alt="<%= p.ref %>, <%= p.collection_title %>" loading="lazy" width="560" height="560"><% } else { %><span class="noimg">Photo on request</span><% } %>
+    <% if (p.is_new) { %><span class="badge-new">New</span><% } %>
+    <span class="in-list" hidden>In list</span>
+  </div>
+  <div class="bd">
+    <span class="ref"><%= p.ref %></span>
+    <span class="coll"><%= p.collection_title %></span>
+    <span class="price"><% if (p.price_from !== null) { %><span><small><%= p.variants.length ? 'from ' : '' %></small><b><%= u.money(p.price_from) %></b></span><% } else { %><small>Price on request</small><% } %></span>
+  </div>
+</button>

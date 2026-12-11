@@ -1,0 +1,29 @@
+<%- include('../partials/header', { privateArea: true }) %>
+<section class="cat-head"><div class="wrap"><h1>Business information</h1><p class="lead">The details we verified for your wholesale account.</p></div></section>
+<section class="section-sm"><div class="wrap acct">
+  <%- include('_nav') %>
+  <div class="card">
+    <div class="flex-between mb-s"><h3 class="mb-0"><%= customer.business_name %></h3><span class="status <%= customer.access_status %>"><%= u.STATUS_LABEL[customer.access_status] %></span></div>
+    <dl class="dl">
+      <dt>Account email</dt><dd><%= customer.email %></dd>
+      <dt>Verified on</dt><dd><%= u.fmtDate(customer.approved_at) %></dd>
+      <% if (app) { %>
+        <dt>Application ID</dt><dd><%= app.id %></dd>
+        <dt>Business type</dt><dd><%= app.business_type %></dd>
+        <% if (app.business_category) { %><dt>Category</dt><dd><%= app.business_category %></dd><% } %>
+        <dt>Location</dt><dd><%= [app.address, app.city, app.state, app.postal_code, app.country].filter(Boolean).join(', ') %></dd>
+        <% if (app.years_in_operation) { %><dt>Years in operation</dt><dd><%= app.years_in_operation %></dd><% } %>
+        <% if (app.instagram) { %><dt>Instagram</dt><dd><%= app.instagram %></dd><% } %>
+        <% if (app.website) { %><dt>Website</dt><dd><%= app.website %></dd><% } %>
+        <% if (app.gst_tax_id) { %><dt>GST / Tax ID</dt><dd><%= app.gst_tax_id %></dd><% } %>
+        <% if (app.expected_volume) { %><dt>Typical order size</dt><dd><%= app.expected_volume %></dd><% } %>
+        <% if (app.purchase_frequency) { %><dt>Buying frequency</dt><dd><%= app.purchase_frequency %></dd><% } %>
+        <% if (app.interests) { %><dt>Interested in</dt><dd><%= app.interests %></dd><% } %>
+      <% } else { %>
+        <dt>Business</dt><dd><%= customer.business_name %><%= customer.country ? ', ' + customer.country : '' %></dd>
+      <% } %>
+    </dl>
+    <p class="small muted mt-m">Need to update your business details? <a href="/contact">Contact us</a> or WhatsApp <%= biz.phones[0].display %>.</p>
+  </div>
+</div></section>
+<%- include('../partials/footer', { privateArea: true }) %>
